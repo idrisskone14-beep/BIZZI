@@ -15,7 +15,7 @@ Les forfaits prestataires (`provider_subscription`) sont pris en charge côté s
 ## Mise en service (une seule fois)
 
 1. **Accès API Jèko** : dans le Dashboard Business (https://business.jeko.africa), Paramètres > API & Webhooks, créez une clé API. Notez la clé, son identifiant et l'identifiant du magasin (`storeId`). Jèko n'a pas de bac à sable : prévoyez un magasin dédié aux tests.
-2. **Webhook** : dans le même onglet, ajoutez le webhook du magasin avec l'URL `https://bizzi-africa.com/api/jeko-webhook`. Copiez le **secret webhook**, qui ne s'affiche qu'une seule fois.
+2. **Webhook** : dans le même onglet, ajoutez le webhook du magasin avec l'URL `https://www.bizzis-africa.com/api/jeko-webhook`. Copiez le **secret webhook**, qui ne s'affiche qu'une seule fois.
 3. **Variables Vercel** (projet du site, environnement Production), puis redéployez :
 
    | Variable | Valeur |
@@ -24,9 +24,9 @@ Les forfaits prestataires (`provider_subscription`) sont pris en charge côté s
    | `JEKO_API_KEY_ID` | identifiant de la clé (`X-API-KEY-ID`) |
    | `JEKO_STORE_ID` | identifiant du magasin (UUID) |
    | `JEKO_WEBHOOK_SECRET` | secret du webhook |
-   | `APP_URL` | facultatif : `https://bizzi-africa.com` (sinon le domaine de la requête est utilisé) |
+   | `APP_URL` | facultatif : `https://www.bizzis-africa.com` (sinon le domaine de la requête est utilisé) |
 
-4. **Vérification** : `https://bizzi-africa.com/api/jeko-status` doit répondre `{"ok":true,"configured":true}`. Tant que la réponse est `false`, l'app ne propose pas Jèko : seul le paiement manuel s'affiche.
+4. **Vérification** : `https://www.bizzis-africa.com/api/jeko-status` doit répondre `{"ok":true,"configured":true}`. Tant que la réponse est `false`, l'app ne propose pas Jèko : seul le paiement manuel s'affiche.
 5. **Test réel** : faites un petit paiement (une livraison, par exemple), puis vérifiez dans Neon que `payment_transactions` contient une ligne `status = paid` et `method = jeko_<opérateur>` pour la référence.
 
 Pour couper Jèko côté app sans toucher au serveur, passez `payments.jeko.enabled` à `false` dans `config.js`.

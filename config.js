@@ -48,6 +48,13 @@ window.BizziConfig = {
       "Orange Money": "A renseigner",
       "MTN Money": "A renseigner",
     },
+    // Paiement en ligne Jèko (js/jeko-pay.js + api/jeko-*.js). Le bouton n'apparait que lorsque
+    // les variables Vercel JEKO_* sont renseignees ; enabled: false le coupe sans redeploiement serveur.
+    jeko: {
+      enabled: true,
+      checkoutEndpoint: "/api/jeko-checkout",
+      statusEndpoint: "/api/jeko-status",
+    },
     aggregator: {
       enabled: false,
       provider: "a_configurer",

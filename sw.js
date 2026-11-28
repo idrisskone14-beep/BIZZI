@@ -1,4 +1,4 @@
-const CACHE_NAME = "bizzi-v418-0";
+const CACHE_NAME = "bizzi-v419-0";
 const OFFLINE_URL = "./offline.html";
 const NAVIGATION_TIMEOUT_MS = 4500;
 const ASSETS = [
@@ -35,7 +35,7 @@ const ASSETS = [
   "./js/test-data.js?v=304",
   "./js/premium-home.js?v=240",
   "./js/mobile-form-wizard.js?v=304",
-  "./config.js?v=308",
+  "./config.js?v=309",
   "./js/zeyds-neon-auth.js?v=309",
   "./styles.css?v=304",
   "./mobile-forms.css?v=304",
@@ -58,7 +58,9 @@ const ASSETS = [
   "./js/zeyds-messages.js?v=3",
   "./js/motion-system.js?v=304",
   "./js/service-ai-images.js?v=304",
-  "./app.js?v=408",
+  "./js/jeko-pay.js?v=1",
+  "./jeko-pay.css?v=1",
+  "./app.js?v=409",
   "./js/home-magazine.js?v=305",
   "./admin-access.html",
   "./manifest.webmanifest",

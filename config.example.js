@@ -41,6 +41,12 @@ window.BizziConfig = {
       "Orange Money": "+225 XX XX XX XX XX",
       "MTN Money": "+225 XX XX XX XX XX",
     },
+    // Paiement en ligne Jèko : voir docs/guide-paiement-jeko-zeyds.md (variables Vercel JEKO_*).
+    jeko: {
+      enabled: true,
+      checkoutEndpoint: "/api/jeko-checkout",
+      statusEndpoint: "/api/jeko-status",
+    },
     aggregator: {
       enabled: false,
       provider: "NOM_AGREGATEUR",

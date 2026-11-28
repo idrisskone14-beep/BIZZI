@@ -3470,6 +3470,13 @@ function remoteProviderId(provider) {
   return "";
 }
 
+// Paiement en ligne Jèko (js/jeko-pay.js) propose juste apres l'envoi d'un dossier en base.
+// Le serveur relit le montant en base ; le paiement manuel reste possible si le client ferme.
+function offerJekoPayment(item) {
+  if (!item?.reference || !(Number(item.amount) > 0) || !globalThis.ZeydsJeko?.offer) return;
+  globalThis.ZeydsJeko.offer(item).catch(() => {});
+}
+
 function paymentMethodCode(method) {
   return {
     Wave: "wave",
@@ -13594,6 +13601,9 @@ function openFoodOrder(placeId = "") {
     }
     panel.hidden = true;
     panel.innerHTML = "";
+    if (request.remoteId && !BizziPrivacy.isCash(request.paymentMethod)) {
+      offerJekoPayment({ kind: "delivery", reference: request.paymentReference, amount: request.amount, label: `Commande ${pricing.selected.name}`, method: request.paymentMethod });
+    }
     renderFoodStatus(`Commande validée : ${safe(pricing.selected.name)}. Total : ${safe(formatMoney(pricing.total))}. Restaurant : ${safe(formatMoney(restaurantPayout))} sur son compte Mobile Money enregistré. Livraison : ${safe(formatMoney(pricing.delivery.amount))}. Le livreur reçoit ${safe(formatMoney(pricing.delivery.providerPayout))} après la commission Zeyds de 15 %. ${safe(autoMessage)} ${safe(remoteMessage)}`);
     renderDelivery();
     renderAdmin();
@@ -15400,6 +15410,9 @@ function setupForms() {
     saveState();
     renderEventPaymentOptions();
     renderEventStatus(`Événement reçu avec forfait ${plan.name} (${plan.price ? `${plan.price.toLocaleString("fr-FR")} FCFA` : "gratuit"}). Dossier ${promotion.submissionReference}. Référence visibilité : ${promotion.paymentReference}. ${remoteMessage}`);
+    if (promotion.remoteId && promotion.paymentStatus === "pending") {
+      offerJekoPayment({ kind: "event_promotion", reference: promotion.paymentReference, amount: plan.price, label: `Événement, forfait ${plan.name}`, method: promotion.paymentMethod });
+    }
     renderEvents();
     renderAdmin();
     renderLaunchChecklist();
@@ -15476,6 +15489,9 @@ function setupForms() {
     form.reset();
     renderJobPaymentOptions();
     renderJobOfferStatus(`Offre reçue avec forfait ${plan.name} (${plan.price.toLocaleString("fr-FR")} FCFA). Dossier ${job.submissionReference}. Référence Zeyds : ${job.paymentReference}. Elle est liée au contact ${job.contactPhone || "non renseigné"} pour la traçabilité. ${remoteMessage}`);
+    if (job.remoteId) {
+      offerJekoPayment({ kind: "job_offer", reference: job.paymentReference, amount: plan.price, label: `Offre d'emploi, forfait ${plan.name}`, method: job.paymentMethod });
+    }
     renderJobs();
     renderAdmin();
     renderLaunchChecklist();
@@ -15589,6 +15605,9 @@ function setupForms() {
     renderDelivery();
     renderProviderDeliveryQueue();
     renderAdmin();
+    if (request.remoteId && !BizziPrivacy.isCash(request.paymentMethod)) {
+      offerJekoPayment({ kind: "delivery", reference: request.paymentReference, amount: request.amount, label: requestType === "ride" ? "Course taxi" : "Livraison", method: request.paymentMethod });
+    }
     renderDeliveryRequestStatus(`${requestType === "ride" ? "Course taxi" : "Livraison"} créée. ${BizziPrivacy.isCash(request.paymentMethod) ? "Paiement en espèces à remettre au professionnel." : "Paiement confirmé."} Montant ${formatMoney(request.amount)}. Les professionnels proches peuvent accepter sans que leur contact soit affiché avant attribution. Réf. ${request.paymentReference}. ${remoteMessage}`);
     form.dataset.submitting = "false";
     finishActionButton(button, "Commande validée");

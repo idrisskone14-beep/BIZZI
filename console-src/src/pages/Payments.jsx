@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, FileImage, MessageCircle, Receipt, X } from "lucide-react";
-import { audit, eq, privateFileUrl, rpc, selectCount, update } from "../api.js";
+import { audit, eq, jekoLabel, jekoPaid, privateFileUrl, rpc, selectCount, update } from "../api.js";
 import {
   Avatar, Badge, Button, Drawer, Empty, ErrorBox, Field, Loading, PageHeader, Segmented,
   ago, dateFr, money, useAction, useLoad, whatsappLink,
@@ -36,10 +36,11 @@ export function ProofLink({ path, label = "Voir la preuve de paiement" }) {
 export default function Payments({ onChange }) {
   const [status, setStatus] = useState("pending");
   const [openId, setOpenId] = useState(null);
-  const { data, error, loading, reload } = useLoad(
-    () => selectCount(`payments?select=${FIELDS}${status ? `&status=eq.${status}` : ""}&order=created_at.desc&limit=100`),
-    [status],
-  );
+  const { data, error, loading, reload } = useLoad(async () => {
+    const result = await selectCount(`payments?select=${FIELDS}${status ? `&status=eq.${status}` : ""}&order=created_at.desc&limit=100`);
+    const jeko = await jekoPaid(result.rows.map((row) => row.transaction_reference));
+    return { ...result, rows: result.rows.map((row) => ({ ...row, jeko: jeko.get(row.transaction_reference) || null })) };
+  }, [status]);
   const rows = data?.rows || [];
   const open = rows.find((row) => row.id === openId);
 
@@ -65,7 +66,7 @@ export default function Payments({ onChange }) {
                 <td><span className="cell-two"><strong>{money(payment.amount, payment.currency)}</strong><span>{METHODS[payment.method] || payment.method}</span></span></td>
                 <td className="hide-sm">{payment.subscription_plans?.name || "—"}</td>
                 <td className="hide-md mono">{payment.transaction_reference || "—"}</td>
-                <td><Badge tone={STATUS[payment.status]?.[1]}>{STATUS[payment.status]?.[0] || payment.status}</Badge></td>
+                <td><Badge tone={STATUS[payment.status]?.[1]}>{STATUS[payment.status]?.[0] || payment.status}</Badge>{payment.jeko ? <> <Badge tone="success">Jèko ✓</Badge></> : null}</td>
               </tr>
             ))}
           </tbody>
@@ -112,6 +113,7 @@ function PaymentDrawer({ payment, onClose, onDone }) {
       ) : null}>
       <div className="fields">
         <Field label="Statut"><Badge tone={STATUS[payment.status]?.[1]}>{STATUS[payment.status]?.[0] || payment.status}</Badge></Field>
+        {payment.jeko ? <Field label="Paiement en ligne"><Badge tone="success">{jekoLabel(payment.jeko)}</Badge> {money(payment.jeko.amount, "FCFA")} · {dateFr(payment.jeko.updated_at, true)}</Field> : null}
         <Field label="Formule">{payment.subscription_plans?.name ? `${payment.subscription_plans.name} (${payment.subscription_plans.duration_months} mois)` : ""}</Field>
         <Field label="Référence de transaction"><span className="mono">{payment.transaction_reference}</span></Field>
         <Field label="Envoyé le">{dateFr(payment.created_at, true)}</Field>
@@ -121,7 +123,9 @@ function PaymentDrawer({ payment, onClose, onDone }) {
       {phone ? <div className="quick-actions"><a className="btn btn-secondary" href={whatsappLink(phone)} target="_blank" rel="noreferrer"><MessageCircle size={15} aria-hidden="true" />Écrire au prestataire</a></div> : null}
       <h3 className="section-title">Preuve de paiement</h3>
       <ProofLink path={payment.proof_url} />
-      {payment.status === "pending" ? (
+      {payment.status === "pending" && payment.jeko ? (
+        <p className="hint">Montant encaissé et vérifié par Jèko (notification signée) : vous pouvez valider sans chercher la référence sur Mobile Money.</p>
+      ) : payment.status === "pending" ? (
         <p className="hint">Avant de valider, vérifiez que la référence et le montant apparaissent bien sur votre compte {METHODS[payment.method] || "Mobile Money"}.</p>
       ) : null}
     </Drawer>

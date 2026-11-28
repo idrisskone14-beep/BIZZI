@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Briefcase, CalendarDays, Check, Gem, MessageCircle, UtensilsCrossed, X } from "lucide-react";
-import { audit, count, eq, rpc, select, update } from "../api.js";
+import { audit, count, eq, jekoLabel, jekoPaid, rpc, select, update } from "../api.js";
 import { Badge, Button, Empty, ErrorBox, Loading, PageHeader, Segmented, ago, dateFr, money, useAction, useLoad, whatsappLink } from "../ui.jsx";
 import { ProofLink } from "./Payments.jsx";
 
@@ -52,7 +52,11 @@ async function loadAll(type, status) {
     select(`${config.table}?select=${config.fields}&status=eq.${status}&order=created_at.desc&limit=60`),
     ...Object.values(TYPES).map((item) => count(item.table, "status=eq.pending").catch(() => 0)),
   ]);
-  return { rows, counts: Object.fromEntries(Object.keys(TYPES).map((key, index) => [key, counts[index]])) };
+  const jeko = await jekoPaid(rows.map((row) => row.transaction_reference));
+  return {
+    rows: rows.map((row) => ({ ...row, jeko: jeko.get(row.transaction_reference) || null })),
+    counts: Object.fromEntries(Object.keys(TYPES).map((key, index) => [key, counts[index]])),
+  };
 }
 
 export default function Publications({ onChange }) {
@@ -102,7 +106,7 @@ export default function Publications({ onChange }) {
                 <div className="pub-tags">
                   {row.plan_name ? <Badge tone="info">{row.plan_name}</Badge> : null}
                   {Number(row.amount) ? <Badge tone="neutral">{money(row.amount, row.currency)}</Badge> : null}
-                  {paid ? <Badge tone={paid[1]}>{paid[0]}</Badge> : null}
+                  {row.jeko ? <Badge tone="success">{jekoLabel(row.jeko)}</Badge> : paid ? <Badge tone={paid[1]}>{paid[0]}</Badge> : null}
                   {row.transaction_reference || row.payment_reference ? <span className="mono small">Réf. {row.transaction_reference || row.payment_reference}</span> : null}
                 </div>
                 {row.proof_url ? <ProofLink path={row.proof_url} /> : null}

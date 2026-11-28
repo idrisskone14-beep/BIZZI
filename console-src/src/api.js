@@ -200,4 +200,16 @@ export async function privateFileUrl(path) {
 }
 
 export const eq = (value) => `eq.${encodeURIComponent(value)}`;
+
+/** Paiements en ligne Jèko confirmes (webhook signe), par reference Zeyds : Map ref -> ligne. */
+export async function jekoPaid(references) {
+  const refs = [...new Set((references || []).map((ref) => String(ref || "").trim()).filter((ref) => /^[A-Za-z0-9._-]{5,90}$/.test(ref)))];
+  if (!refs.length) return new Map();
+  const list = refs.map((ref) => `"${ref}"`).join(",");
+  const rows = await select(`payment_transactions?select=transaction_reference,amount,method,updated_at&status=eq.paid&transaction_reference=in.(${encodeURIComponent(list)})`).catch(() => []);
+  return new Map((rows || []).map((row) => [row.transaction_reference, row]));
+}
+
+export const JEKO_METHODS = { jeko_wave: "Wave", jeko_orange: "Orange Money", jeko_mtn: "MTN MoMo", jeko_moov: "Moov Money", jeko_djamo: "Djamo" };
+export const jekoLabel = (row) => `Payé via Jèko${row?.method ? ` (${JEKO_METHODS[row.method] || row.method.replace(/^jeko_/, "")})` : ""}`;
 export const like = (value) => `*${String(value).replace(/[*,()]/g, " ").trim()}*`;

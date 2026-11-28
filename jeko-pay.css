@@ -1,0 +1,41 @@
+/* Paiement en ligne Jèko (js/jeko-pay.js). Reprend la fenetre .cash-dialog de zeyds-cash.css. */
+.jeko-overlay { z-index: 140; }
+@media (min-width: 640px) {
+  .jeko-overlay { place-items: center; padding: 16px; }
+  .jeko-overlay .jeko-dialog { max-width: 440px; border-radius: 20px; }
+}
+.jeko-lead { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink, #0f1b32); }
+.jeko-lead.is-success { color: var(--success, #148a61); font-weight: 800; }
+.jeko-lead.is-error { color: var(--danger, #d63b34); font-weight: 800; }
+.jeko-ref { margin: 0; font-size: 12px; color: var(--muted, #5d6b7f); overflow-wrap: anywhere; }
+.jeko-operators { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.jeko-operator {
+  min-height: 48px;
+  border: 1.5px solid rgba(8, 36, 92, .16);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--brand, #08245c);
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.jeko-operator:hover, .jeko-operator:focus-visible { border-color: var(--brand, #08245c); }
+.jeko-operator.is-preferred { border-color: var(--brand, #08245c); background: rgba(8, 36, 92, .06); }
+.jeko-operator:disabled { opacity: .55; cursor: progress; }
+.jeko-status { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--muted, #5d6b7f); }
+.jeko-status.is-error { color: var(--danger, #d63b34); font-weight: 750; }
+.jeko-later {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--brand, #08245c);
+  font: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.jeko-note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted, #5d6b7f); }
+.jeko-actions { display: grid; gap: 8px; }
+.jeko-actions .primary { min-height: 48px; }
+.jeko-pay-inline { margin-top: 10px; }

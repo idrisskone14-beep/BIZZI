@@ -713,8 +713,8 @@ const bizziConfig = window.BizziConfig || {
   },
   admin: { demoPin: "", allowQueryEntry: false },
   official: {
-    domain: "bizzi-africa.com",
-    website: "https://bizzi-africa.com",
+    domain: "zeyds.app",
+    website: "https://zeyds.app",
     contactEmail: "contact@bizzi-africa.com",
     supportEmail: "support@bizzi-africa.com",
     paymentEmail: "paiement@bizzi-africa.com",
@@ -17850,7 +17850,7 @@ function renderOfficialContact() {
   const root = document.querySelector("#officialContact");
   if (!root) return;
   const website = officialWebsiteUrl();
-  const domain = bizziConfig.official?.domain || "bizzi-africa.com";
+  const domain = bizziConfig.official?.domain || "zeyds.app";
   const contactEmail = officialEmail("contactEmail");
   const supportEmail = officialEmail("supportEmail");
   const paymentEmail = officialEmail("paymentEmail");

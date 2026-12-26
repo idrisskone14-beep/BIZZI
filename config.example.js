@@ -5,8 +5,8 @@ window.BizziConfig = {
   country: "Côte d'Ivoire",
   currency: "FCFA",
   official: {
-    domain: "bizzi-africa.com",
-    website: "https://bizzi-africa.com",
+    domain: "zeyds.app",
+    website: "https://zeyds.app",
     contactEmail: "contact@bizzi-africa.com",
     supportEmail: "support@bizzi-africa.com",
     paymentEmail: "paiement@bizzi-africa.com",

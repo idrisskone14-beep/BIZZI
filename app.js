@@ -11514,7 +11514,7 @@ function renderActivities() {
   const activities = clientActivities();
   count.textContent = String(activities.length);
   if (!activities.length) {
-    root.innerHTML = `<article class="delivery-request-card empty"><h3>Aucune activité pour le moment</h3><p>Vos services, courses et livraisons demandés apparaîtront ici.</p></article>`;
+    root.innerHTML = `<article class="delivery-request-card empty"><h3>Aucune activité pour le moment</h3><p>Vos demandes de service apparaîtront ici.</p></article>`;
     return;
   }
   root.innerHTML = activities.map(activityCard).join("");
@@ -12983,7 +12983,7 @@ function renderHomeActivitySummary() {
   section.style.display = "";
   metricsRoot.innerHTML = `
     <div class="commercial-metric"><span>En attente</span><strong>${pending}</strong><p>Demandes pas encore démarrées</p></div>
-    <div class="commercial-metric"><span>En cours</span><strong>${inProgress}</strong><p>Services et livraisons en cours</p></div>
+    <div class="commercial-metric"><span>En cours</span><strong>${inProgress}</strong><p>Services en cours</p></div>
   `;
   const recent = activities.slice(0, 3);
   recentRoot.innerHTML = recent.length

@@ -505,6 +505,12 @@
       renderList();
     });
 
+    // Raccourcis des listes vides : dessines apres coup, app.js ne les a pas branches.
+    document.querySelector("#view-favorites")?.addEventListener("click", (e) => {
+      const go = e.target.closest(".fav-empty [data-go]");
+      if (go) globalThis.setView?.(go.dataset.go);
+    });
+
     document.addEventListener("click", (e) => {
       const heart = e.target.closest("[data-fav-toggle]");
       if (heart) {

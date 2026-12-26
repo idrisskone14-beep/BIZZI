@@ -58,7 +58,7 @@ const ASSETS = [
   "./js/zeyds-messages.js?v=3",
   "./js/motion-system.js?v=304",
   "./js/service-ai-images.js?v=304",
-  "./app.js?v=408",
+  "./app.js?v=409",
   "./js/home-magazine.js?v=305",
   "./admin-access.html",
   "./manifest.webmanifest",

@@ -50,7 +50,7 @@ const EVENT_PROMOTION_PLANS = [
   { id: "standard", name: "Promotion standard", price: 0, durationDays: 0, placement: "Publication gratuite dans la ville choisie", sponsored: false, premium: false },
   { id: "boost_1_day", name: "Boost 1 jour", price: 25000, durationDays: 1, placement: "Événement sponsorisé pendant 1 jour dans la ville ou zone choisie", sponsored: true, premium: false },
   { id: "boost_7_days", name: "Boost 1 semaine", price: 150000, durationDays: 7, placement: "Événement sponsorisé pendant 1 semaine dans la ville ou zone choisie", sponsored: true, premium: false },
-  { id: "boost_30_days", name: "Boost 1 mois", price: 3000000, durationDays: 30, placement: "Événement sponsorisé pendant 1 mois dans la ville ou zone choisie", sponsored: true, premium: false },
+  { id: "boost_30_days", name: "Boost 1 mois", price: 300000, durationDays: 30, placement: "Événement sponsorisé pendant 1 mois dans la ville ou zone choisie", sponsored: true, premium: false },
 ];
 
 const EXCEPTION_PLACE_PLANS = [

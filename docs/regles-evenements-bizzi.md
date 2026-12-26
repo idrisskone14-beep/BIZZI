@@ -32,7 +32,7 @@ Par défaut, un utilisateur voit les événements de sa ville. Un organisateur p
 - Promotion standard : gratuit, visibilité simple après validation ;
 - Boost 1 jour : 25 000 FCFA, visibilité sponsorisée dans la ville ou zone choisie ;
 - Boost 1 semaine : 150 000 FCFA, visibilité sponsorisée dans la ville ou zone choisie ;
-- Boost 1 mois : 3 000 000 FCFA, visibilité sponsorisée dans la ville ou zone choisie.
+- Boost 1 mois : 300 000 FCFA, visibilité sponsorisée dans la ville ou zone choisie.
 
 ## Expiration
 

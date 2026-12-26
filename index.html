@@ -76,23 +76,23 @@
     .boot-line { margin: 0; color: rgba(12,28,51,.72); font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
     @keyframes bizziLogoFill { 0% { --logo-fill: 0%; } 82% { --logo-fill: 100%; } 100% { --logo-fill: 100%; } }
   </style>
-  <link rel="preload" href="styles.css?v=305" as="style" onload="this.onload=null;this.rel='stylesheet';window.__bizziCssReady=true;window.__bizziShowApp&&window.__bizziShowApp();">
+  <link rel="preload" href="styles.css?v=306" as="style" onload="this.onload=null;this.rel='stylesheet';window.__bizziCssReady=true;window.__bizziShowApp&&window.__bizziShowApp();">
   <link rel="stylesheet" href="mobile-forms.css?v=304">
   <link rel="stylesheet" href="journey-visuals.css?v=243">
   <link rel="stylesheet" href="service-ai-images.css?v=304">
   <link rel="stylesheet" href="v302.css?v=304">
   <link rel="stylesheet" href="v302-home.css?v=304">
   <link rel="stylesheet" href="home-magazine.css?v=304">
-  <link rel="stylesheet" href="zeyds-cash.css?v=403">
+  <link rel="stylesheet" href="zeyds-cash.css?v=404">
   <link rel="stylesheet" href="zeyds-jobs.css?v=2">
   <link rel="stylesheet" href="favorites.css?v=3">
   <link rel="stylesheet" href="global-assistant.css?v=305">
   <link rel="stylesheet" href="location-intelligence.css?v=304">
   <link rel="stylesheet" href="motion-system.css?v=304">
   <link rel="stylesheet" href="mobile-layout-v297.css?v=304">
-  <link rel="stylesheet" href="mobile-v306.css?v=308">
+  <link rel="stylesheet" href="mobile-v306.css?v=309">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
-  <noscript><link rel="stylesheet" href="styles.css?v=305"><link rel="stylesheet" href="mobile-forms.css?v=304"></noscript>
+  <noscript><link rel="stylesheet" href="styles.css?v=306"><link rel="stylesheet" href="mobile-forms.css?v=304"></noscript>
 </head>
 <body>
   <div id="bootSplash" aria-label="Chargement Zeyds">
@@ -149,9 +149,9 @@
             <option value="fr">Français simple</option>
             <option value="nouchi">Nouchi (bêta)</option>
           </select>
-          <span id="connectionMode" class="connection-mode">Connexion normale</span>
+          <span id="connectionMode" class="connection-mode is-default">Connexion normale</span>
         </div>
-        <p id="geoStatus" class="geo-status">Position manuelle par ville.</p>
+        <p id="geoStatus" class="geo-status is-default">Position manuelle par ville.</p>
       </header>
 
       <div id="cashReturnBar" class="life-return-bar" hidden>
@@ -382,7 +382,7 @@
             <fieldset class="cash-wizard-step" data-wizard-step="1">
               <legend>Que cherches-tu ?</legend>
               <label class="cash-form-label">
-                Titre <span aria-hidden="true">*</span>
+                <span>Titre <span aria-hidden="true">*</span></span>
                 <input name="title" type="text" maxlength="120" required placeholder="Ex. 2 places pour Côte d'Ivoire – Cameroun">
               </label>
               <label class="cash-form-label">
@@ -502,7 +502,7 @@
             <form id="cashPaymentForm" novalidate>
               <div id="cashPaymentMethods" class="cash-payment-methods" role="radiogroup"></div>
               <label class="cash-form-label">
-                Référence de la transaction <span aria-hidden="true">*</span>
+                <span>Référence de la transaction <span aria-hidden="true">*</span></span>
                 <input name="transactionReference" type="text" maxlength="80" required placeholder="Référence reçue après l'envoi">
               </label>
               <p class="cash-payment-note">Envoie le montant via le moyen choisi, puis colle ici la référence de la transaction. Un admin ZEYDS confirme le paiement rapidement — ta mission est publiée dès confirmation.</p>
@@ -635,7 +635,7 @@
               </select>
             </label>
             <label class="cash-form-label">
-              Décris le problème <span aria-hidden="true">*</span>
+              <span>Décris le problème <span aria-hidden="true">*</span></span>
               <textarea name="description" maxlength="600" required rows="4" placeholder="Explique ce qui ne va pas…"></textarea>
             </label>
             <button class="cash-submit-btn" type="submit">Envoyer le signalement</button>
@@ -1931,7 +1931,7 @@
   <script src="js/maps-provider.js?v=305"></script>
   <script src="assets/vendor/leaflet/leaflet.js"></script>
   <script src="js/providers-map.js?v=306"></script>
-  <script src="js/network-lite.js?v=240"></script>
+  <script src="js/network-lite.js?v=241"></script>
   <script src="js/voice-access.js?v=240"></script>
   <script src="js/ai-voice.js?v=240"></script>
   <script src="js/assistant-parser.js?v=304"></script>
@@ -1946,8 +1946,8 @@
   <script src="js/zeyds-cash.js?v=312"></script>
   <script src="js/zeyds-jobs.js?v=5"></script>
   <script src="js/motion-system.js?v=304"></script>
-  <script src="app.js?v=413"></script>
-  <script src="js/location-intelligence.js?v=305"></script>
+  <script src="app.js?v=414"></script>
+  <script src="js/location-intelligence.js?v=306"></script>
   <script src="js/home-magazine.js?v=306"></script>
   <script>
     window.addEventListener("load", function () {

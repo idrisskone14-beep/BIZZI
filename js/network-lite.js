@@ -34,6 +34,8 @@
     document.documentElement.classList.toggle("data-lite", lite);
     const status = document.querySelector("#connectionMode");
     if (status) status.textContent = lite ? "Mode données réduites" : navigator.onLine ? "Connexion normale" : "Mode hors ligne";
+    // Rien a signaler : la ligne est masquee sur mobile (mobile-v306.css).
+    status?.classList.toggle("is-default", !lite && navigator.onLine);
     optimizeImages();
   }
 

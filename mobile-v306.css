@@ -23,19 +23,14 @@ body {
   }
 }
 
-/* ── 2. Viewport mobile — empêche le zoom iOS au focus ─────────── */
-/* iOS Safari zoome sur les inputs < 16 px. On force 16 px minimum. */
+/* ── 2. Empêche le zoom iOS au focus ───────────────────────────── */
+/* iOS Safari zoome sur les champs < 16 px. !important : les modules fixent des
+   tailles plus petites avec des sélecteurs par identifiant. */
 @media (max-width: 920px) {
-  input[type="text"],
-  input[type="search"],
-  input[type="email"],
-  input[type="number"],
-  input[type="tel"],
-  input[type="password"],
-  input[type="url"],
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   textarea,
   select {
-    font-size: max(16px, 1em);
+    font-size: 16px !important;
   }
 }
 
@@ -86,26 +81,145 @@ body {
   }
 
   .bottom-link-icon { font-size: 20px; }
-  .bottom-link-label { font-size: 9.5px; }
+  .bottom-link-label { font-size: 11px; letter-spacing: -.01em; }
 }
 
-/* ── 7. Topbar très compact sur cash (renforcé) ─────────────────── */
+/* ── 7. En-tête compact : ville, position et profil sur une ligne ── */
 @media (max-width: 920px) {
-  body:has(#view-cash.active) .location-pill {
-    gap: 7px;
-    padding: 5px 8px;
+  .topbar {
+    padding: 8px 10px;
+    border-radius: 14px;
+    gap: 6px;
   }
 
-  body:has(#view-cash.active) #geoButton {
-    min-height: 34px;
-    padding: 0 10px;
-    font-size: 12px;
+  .topbar .eyebrow,
+  .topbar .location-pill > span:first-child,
+  .topbar .geo-status.is-default,
+  .topbar .connection-mode.is-default {
+    display: none;
+  }
+
+  .topbar #pageTitle {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .topbar .location-pill,
+  body:has(#view-home.active) .topbar .location-pill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content) 44px;
+    gap: 8px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .topbar #citySelect {
+    grid-area: 1 / 1;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    text-overflow: ellipsis;
+  }
+
+  .topbar #geoButton {
+    grid-area: 1 / 2;
+    width: auto;
+    max-width: 42vw;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .topbar .topbar-avatar {
+    grid-area: 1 / 3;
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+  }
+
+  .topbar #installButton,
+  .topbar .connection-mode {
+    grid-column: 1 / -1;
+  }
+
+  .topbar #installButton {
+    min-height: 44px;
+  }
+
+  .topbar .geo-status {
+    margin: 0;
+  }
+
+  /* Raccourcis prestataire : accueil seulement. Langue : écran Profil. */
+  .topbar .provider-shortcut-button,
+  .topbar #languageSelect {
+    display: none;
+  }
+
+  body:has(#view-home.active) .topbar .location-pill {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 44px;
+  }
+
+  body:has(#view-home.active) .topbar #geoButton {
+    max-width: none;
+  }
+
+  body:has(#view-home.active) .topbar .provider-shortcut-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  body:has(#view-home.active) .topbar .provider-shortcut-button[data-provider-shortcut="new"] { grid-area: 2 / 1; }
+  body:has(#view-home.active) .topbar .provider-shortcut-button[data-provider-shortcut="existing"] { grid-area: 2 / 2 / auto / 4; }
+
+  body:has(#view-client-profile.active) .topbar #languageSelect {
+    display: block;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+}
+
+/* Très petits écrans : « Me localiser » sur deux lignes pour garder la ville lisible. */
+@media (max-width: 350px) {
+  .topbar #geoButton {
+    max-width: 92px;
+    max-height: 44px;
+    padding: 0 8px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .topbar .has-precise-location #geoButton {
     white-space: nowrap;
   }
 
-  body:has(#view-cash.active) #citySelect {
-    max-width: 130px;
-    font-size: 13px;
+  body:has(#view-home.active) .topbar .location-pill {
+    grid-template-columns: minmax(0, 1fr) 92px 44px;
+  }
+
+  body:has(#view-home.active) .topbar .provider-shortcut-button {
+    padding: 0 4px;
+    font-size: 12px;
   }
 }
 
@@ -204,5 +318,63 @@ body {
 @media (max-width: 920px) {
   .phone-access-notice {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Le micro ne passe jamais devant le bandeau de confirmation. */
+body:has(#phoneAccessNotice) .global-voice-dock {
+  display: none;
+}
+
+/* Tablette étroite : le micro reste au-dessus de la barre du bas. */
+@media (min-width: 761px) and (max-width: 920px) {
+  .global-voice-dock {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ── 11. Zones tactiles et textes trop petits ──────────────────── */
+@media (max-width: 920px) {
+  .fav-chip,
+  .jobs-subnav-tab,
+  .cash-filter-chip,
+  .back-button,
+  .cash-star,
+  #providersViewList,
+  #providersViewMap {
+    min-height: 44px;
+  }
+
+  .premium-text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .premium-overline,
+  .premium-cta-voice small,
+  .cash-stat span,
+  #view-home .home-magazine-section :is(small, i, header span, .home-provider-location),
+  #homeUpdatesCount {
+    font-size: 11px;
+  }
+
+  /* Agrandit la zone tactile du cœur sans déplacer la carte. */
+  .fav-heart {
+    position: relative;
+  }
+
+  .fav-heart::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+/* ── 12. Recherche de l'accueil : bouton entier dès 320 px ─────── */
+@media (max-width: 560px) {
+  #view-home .premium-hero-direct .premium-home-search {
+    grid-template-columns: minmax(0, 1fr) max-content;
   }
 }

@@ -1909,3 +1909,25 @@
 #cashHelpSentDialog .cash-submit-btn {
   margin-top: 12px;
 }
+
+/* Étapes de formulaire : sans le cadre gris par défaut du navigateur. */
+.cash-wizard-step {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cash-wizard-step:not([hidden]) {
+  display: grid;
+  gap: 14px;
+}
+
+.cash-wizard-step > legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.cash-dialog-head h3 {
+  white-space: normal;
+}

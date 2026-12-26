@@ -1629,7 +1629,7 @@ function normalizeState(draft) {
 
 function renderCityOptions() {
   const citySelect = document.querySelector("#citySelect");
-  citySelect.innerHTML = NATIONAL_CITIES.map((city) => `<option>${safe(city)}</option>`).join("");
+  citySelect.innerHTML = NATIONAL_CITIES.map((city) => `<option value="${safe(city)}">${safe(city === "Toute la Côte d'Ivoire" ? "Tout le pays" : city)}</option>`).join("");
   citySelect.value = state.selectedCity;
 }
 
@@ -18277,6 +18277,7 @@ function setupDataTools() {
 
 function renderGeoStatus(message = "") {
   const status = document.querySelector("#geoStatus");
+  status.classList.toggle("is-default", !message && !state.userLocation);
   if (message) {
     status.textContent = message;
     return;

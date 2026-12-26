@@ -176,6 +176,7 @@
       button.title = normalized.fullAddress;
       button.setAttribute("aria-label", `Position actuelle : ${normalized.fullAddress}. Modifier la position`);
     }
+    status?.classList.remove("is-default");
     if (status) status.textContent = `${normalized.fullAddress} · ${qualityText(normalized.accuracy)}`;
     if (home) home.textContent = normalized.shortLabel;
     pill?.classList.add("has-precise-location");

@@ -1,4 +1,4 @@
-const CACHE_NAME = "bizzi-v423-0";
+const CACHE_NAME = "bizzi-v424-0";
 const OFFLINE_URL = "./offline.html";
 const NAVIGATION_TIMEOUT_MS = 4500;
 const ASSETS = [
@@ -7,7 +7,7 @@ const ASSETS = [
   "./admin.html",
   "./offline.html",
   "./landing.html",
-  "./landing.css?v=306",
+  "./landing.css?v=307",
   "./landing.js?v=304",
   "./js/icons.js?v=2",
   "./js/storage-safe.js?v=240",
@@ -67,7 +67,8 @@ const ASSETS = [
   "./assets/icon-192-v305.png",
   "./assets/icon-512-v305.png",
   "./assets/apple-touch-icon-v305.png",
-  "./assets/journey-life-v302.svg"
+  "./assets/journey-life-v302.svg",
+  "./assets/journey-cash.svg"
 ];
 
 self.addEventListener("install", (event) => {

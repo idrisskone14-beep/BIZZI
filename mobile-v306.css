@@ -156,3 +156,53 @@ body {
     white-space: pre;
   }
 }
+
+/* ── 10. Confirmation du numéro sur l'appareil (js/phone-access.js) ── */
+.phone-access-notice {
+  position: fixed;
+  z-index: 60;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(360px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.phone-access-notice p {
+  margin: 6px 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.phone-access-code {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 22px;
+  letter-spacing: .12em;
+}
+
+.phone-access-notice div {
+  display: flex;
+  gap: 8px;
+}
+
+.phone-access-notice div > * {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 920px) {
+  .phone-access-notice {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+}

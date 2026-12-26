@@ -3035,6 +3035,8 @@ async function supabaseRpc(name, payload = {}, options = {}) {
   if (!supabaseConfigured() && !restBackendConfigured()) {
     throw new Error("Configuration Supabase absente");
   }
+  // Numero non confirme sur cet appareil : message clair avant d'interroger la base (js/phone-access.js).
+  if (!options.accessToken && !options.skipPhoneCheck) await globalThis.ZeydsPhoneAccess?.beforeRpc(name, payload);
   const response = await fetchWithTimeout(`${activeRestBaseUrl(options.accessToken || "")}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: await withNeonAuthorization(activeRestHeaders({
@@ -5806,6 +5808,7 @@ async function forceActivateTrialProvider(providerId, trialStartedAt, trialEndsA
       }, {
         prefer: "return=representation",
         timeoutMs: 8000,
+        skipPhoneCheck: true,
       });
     } catch (error) {
       publicRpcError = error;
@@ -7909,7 +7912,7 @@ async function repairRemoteServiceBackupsFromLocalState() {
           provider_phone: provider.phone,
           target_service_name: serviceName,
           target_category_name: categoryName,
-        }, { prefer: "return=representation" });
+        }, { prefer: "return=representation", skipPhoneCheck: true });
         provider.remoteServiceStatus = "linked";
         repaired += 1;
       } catch {
@@ -8174,6 +8177,8 @@ async function syncCreatedProviderToSupabase(provider, files = {}) {
   refreshProviderCreationViews();
 
   try {
+    // Avant toute creation : un numero deja connu ne peut pas etre repris par un autre appareil.
+    if (!adminAuthSession?.accessToken) await globalThis.ZeydsPhoneAccess?.ensure(provider.phone);
     const existingRemoteProvider = await withTimeout(
       fetchPublicProviderByContact(provider.phone, provider.whatsapp),
       6000,

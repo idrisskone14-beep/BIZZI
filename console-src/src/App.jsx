@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BadgeCheck, Bolt, Coins, ExternalLink, Flag, LayoutDashboard, LogOut, Megaphone, Menu,
-  MessageSquareText, Receipt, Settings, ShieldCheck, Users, X,
+  MessageSquareText, Receipt, Settings, ShieldCheck, Smartphone, Users, X,
 } from "lucide-react";
 import { accessToken, claims, count, rpc, signOut } from "./api.js";
 import { Loading } from "./ui.jsx";
@@ -16,6 +16,7 @@ import Moderation from "./pages/Moderation.jsx";
 import Admins from "./pages/Admins.jsx";
 import SettingsPage from "./pages/Settings.jsx";
 import Sms from "./pages/Sms.jsx";
+import Phones from "./pages/Phones.jsx";
 
 const PAGES = [
   { id: "tableau", label: "Tableau de bord", icon: LayoutDashboard, component: Dashboard },
@@ -25,6 +26,7 @@ const PAGES = [
   { id: "demandes", label: "Demandes", icon: Bolt, component: Requests, badge: "requests" },
   { id: "cash", label: "Zeyds Cash", icon: Coins, component: Cash, badge: "cash" },
   { id: "moderation", label: "Modération", icon: Flag, component: Moderation, badge: "reports" },
+  { id: "numeros", label: "Numéros à confirmer", icon: Smartphone, component: Phones, badge: "phones" },
   { id: "sms", label: "SMS", icon: MessageSquareText, component: Sms },
   { id: "admins", label: "Admins et journal", icon: ShieldCheck, component: Admins, superOnly: true },
   { id: "reglages", label: "Réglages", icon: Settings, component: SettingsPage, superOnly: true },
@@ -39,7 +41,7 @@ function currentRoute() {
 
 async function loadBadges() {
   const safe = (promise) => promise.catch(() => 0);
-  const [payments, jobs, events, foods, places, requests, reports, cash] = await Promise.all([
+  const [payments, jobs, events, foods, places, requests, reports, cash, phones] = await Promise.all([
     safe(count("payments", "status=eq.pending")),
     safe(count("job_offers", "status=eq.pending")),
     safe(count("event_promotions", "status=eq.pending")),
@@ -48,8 +50,9 @@ async function loadBadges() {
     safe(count("express_requests", "status=eq.open")),
     safe(count("reports", "status=eq.open")),
     rpc("cash_admin_stats").then((stats) => Number(stats?.missions_payment_pending || 0) + Number(stats?.open_disputes || 0)).catch(() => 0),
+    rpc("admin_list_phone_devices").then((rows) => (rows || []).filter((row) => row.status === "pending").length).catch(() => 0),
   ]);
-  return { payments, publications: jobs + events + foods + places, requests, reports, cash };
+  return { payments, publications: jobs + events + foods + places, requests, reports, cash, phones };
 }
 
 export default function App() {

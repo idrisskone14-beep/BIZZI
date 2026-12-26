@@ -42,6 +42,7 @@
   }
 
   async function neonRpc(name, args = {}) {
+    await globalThis.ZeydsPhoneAccess?.beforeRpc(name, args);
     const cfg = neonCfg();
     const response = await fetch(restUrl(cfg, `rpc/${name}`), { method: "POST", headers: await restHeaders(cfg), body: JSON.stringify(args) });
     const data = await response.json().catch(() => null);

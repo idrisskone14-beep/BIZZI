@@ -12,6 +12,8 @@ const ACTION_LABELS = {
   cash_admin_approve_payment: "Paiement Zeyds Cash approuvé",
   cash_admin_reject_payment: "Paiement Zeyds Cash rejeté",
   cash_admin_resolve_dispute: "Litige résolu",
+  approve_phone_device: "Numéro confirmé",
+  revoke_phone_device: "Numéro refusé ou retiré",
   set_admin_active: "Accès admin modifié",
   set_platform_setting: "Réglage modifié",
 };

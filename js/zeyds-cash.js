@@ -45,6 +45,7 @@
   }
 
   async function rpc(name, args = {}, useAdmin = false) {
+    if (!useAdmin) await globalThis.ZeydsPhoneAccess?.beforeRpc(name, args);
     const response = await fetch(restUrl(`rpc/${name}`), {
       method: "POST",
       headers: await apiHeaders(useAdmin),

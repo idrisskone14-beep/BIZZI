@@ -254,7 +254,7 @@ async function mapboxRoute(from          , to          ) {
 function osmUserAgent() {
   return env("OPENSTREETMAP_USER_AGENT")
     || env("BIZZI_MAPS_USER_AGENT")
-    || "Zeyds/1.0 contact@bizzi-africa.com";
+    || "Zeyds/1.0 (https://zeyds.app)";
 }
 
 async function osmGeocode(query        )                    {

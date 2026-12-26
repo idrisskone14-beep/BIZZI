@@ -11,7 +11,7 @@ function setupVapid() {
   const publicKey = process.env.VAPID_PUBLIC_KEY || "";
   const privateKey = process.env.VAPID_PRIVATE_KEY || "";
   if (!publicKey || !privateKey) return false;
-  webpush.setVapidDetails("mailto:support@bizzi-africa.com", publicKey, privateKey);
+  webpush.setVapidDetails("https://zeyds.app", publicKey, privateKey);
   vapidReady = true;
   return true;
 }

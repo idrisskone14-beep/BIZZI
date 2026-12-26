@@ -7,10 +7,10 @@ window.BizziConfig = {
   official: {
     domain: "zeyds.app",
     website: "https://zeyds.app",
-    contactEmail: "contact@bizzi-africa.com",
-    supportEmail: "support@bizzi-africa.com",
-    paymentEmail: "paiement@bizzi-africa.com",
-    providersEmail: "prestataires@bizzi-africa.com",
+    contactEmail: "",
+    supportEmail: "",
+    paymentEmail: "",
+    providersEmail: "",
     supportWhatsapp: "+225 07 59 95 81 21",
   },
   // Base unique Neon : Data API + Neon Auth (voir scripts/migration-neon/README.md).

@@ -715,10 +715,10 @@ const bizziConfig = window.BizziConfig || {
   official: {
     domain: "zeyds.app",
     website: "https://zeyds.app",
-    contactEmail: "contact@bizzi-africa.com",
-    supportEmail: "support@bizzi-africa.com",
-    paymentEmail: "paiement@bizzi-africa.com",
-    providersEmail: "prestataires@bizzi-africa.com",
+    contactEmail: "",
+    supportEmail: "",
+    paymentEmail: "",
+    providersEmail: "",
   },
 };
 const CURRENT_RELEASE = bizziConfig.version || "V304";
@@ -11253,7 +11253,7 @@ function deliveryTrackingHtml(request = {}, options = {}) {
   const info = deliveryStageInfo(request);
   const eta = deliveryEtaMinutes(request);
   const progress = Math.min(100, Math.max(8, ((info.index + 1) / info.stages.length) * 100));
-  const supportEmail = officialEmail("supportEmail") || "support@bizzi-africa.com";
+  const supportEmail = officialEmail("supportEmail");
   const supportWhatsapp = String(bizziConfig.official?.supportWhatsapp || "").trim();
   const words = deliveryMissionWords(request);
   const ride = deliveryRequestIsRide(request);
@@ -11262,6 +11262,8 @@ function deliveryTrackingHtml(request = {}, options = {}) {
   const supportWhatsappHref = supportWhatsapp
     ? `https://wa.me/${supportWhatsapp.replace(/[^\d]/g, "")}?text=${body}`
     : "";
+  // Sans boite e-mail officielle, le SOS passe par WhatsApp.
+  const sosHref = safeMailtoHref(supportEmail) ? `mailto:${supportEmail}?subject=${subject}&body=${body}` : supportWhatsappHref;
   return `
     <section class="delivery-tracking" aria-label="Suivi de la ${words.mission}">
       <div class="delivery-tracking-head">
@@ -11281,8 +11283,8 @@ function deliveryTrackingHtml(request = {}, options = {}) {
       ${!options.providerId && request.proofCode ? `<p class="delivery-proof-code"><strong>${ride ? "Code de fin de course" : "Code de remise"} :</strong> ${safe(request.proofCode)} <small>À communiquer uniquement ${ride ? "à l'arrivée" : "quand le colis est remis"}.</small></p>` : ""}
       ${request.proofPhoto ? `<a class="doc-link" href="${safe(request.proofPhoto)}" target="_blank" rel="noreferrer">Voir la preuve photo</a>` : ""}
       <div class="delivery-tracking-actions">
-        <a class="danger" href="mailto:${safe(supportEmail)}?subject=${subject}&body=${body}">SOS Zeyds</a>
-        <a class="secondary" href="mailto:${safe(supportEmail)}?subject=${encodeURIComponent(`Support ${words.mission} ${request.paymentReference || request.id}`)}">Contacter le support</a>
+        ${sosHref ? `<a class="danger" href="${safe(sosHref)}" target="_blank" rel="noreferrer">SOS Zeyds</a>` : ""}
+        ${safeMailtoHref(supportEmail) ? `<a class="secondary" href="mailto:${safe(supportEmail)}?subject=${encodeURIComponent(`Support ${words.mission} ${request.paymentReference || request.id}`)}">Contacter le support</a>` : ""}
         ${supportWhatsapp ? `<a class="secondary" href="${safe(supportWhatsappHref)}" target="_blank" rel="noreferrer">WhatsApp support</a>` : ""}
         ${options.providerId && info.stage === "accepted" ? `<button class="primary" type="button" data-delivery-stage="picked_up" data-delivery-id="${safe(request.id)}">${ride ? "Client à bord" : "Colis récupéré"}</button>` : ""}
         ${options.providerId && info.stage === "picked_up" ? `<button class="primary" type="button" data-delivery-stage="en_route" data-delivery-id="${safe(request.id)}">Je suis en route</button>` : ""}
@@ -16210,7 +16212,7 @@ function renderAppHealthDashboard(data = {}) {
         "1. Executer sql-copie-bizzi/81-cartographie-monitoring-v183.sql dans Supabase.",
         "2. Deployer la fonction Supabase : outputs/supabase/functions/map-geocode.",
         "3. Option Mapbox recommandee : creer une cle Mapbox puis renseigner MAPBOX_ACCESS_TOKEN dans Supabase Secrets.",
-        "4. Option OpenStreetMap : renseigner OPENSTREETMAP_USER_AGENT avec contact@bizzi-africa.com.",
+        "4. Option OpenStreetMap : renseigner OPENSTREETMAP_USER_AGENT avec Zeyds/1.0 (https://zeyds.app).",
         "5. Laisser BIZZI_MAPS_PROVIDER=auto pour Mapbox d'abord, OpenStreetMap en secours.",
         "6. Tester une livraison avec Cocody -> Marcory, puis Bouake -> Air France, puis Yamoussoukro centre -> quartier Millionnaire.",
       ].join("\\n");
@@ -17860,11 +17862,11 @@ function renderOfficialContact() {
   root.innerHTML = `
     <div class="official-contact">
       <p><strong>Domaine :</strong> ${website ? `<a href="${safe(website)}" target="_blank" rel="noreferrer">${safe(domain)}</a>` : safe(domain)}</p>
-      <p><strong>Contact :</strong> ${safeMailtoHref(contactEmail) ? `<a href="${safe(safeMailtoHref(contactEmail))}">${safe(contactEmail)}</a>` : safe(contactEmail)}</p>
-      <p><strong>Support :</strong> ${safeMailtoHref(supportEmail) ? `<a href="${safe(safeMailtoHref(supportEmail))}">${safe(supportEmail)}</a>` : safe(supportEmail)}</p>
+      ${safeMailtoHref(contactEmail) ? `<p><strong>Contact :</strong> <a href="${safe(safeMailtoHref(contactEmail))}">${safe(contactEmail)}</a></p>` : ""}
+      ${safeMailtoHref(supportEmail) ? `<p><strong>Support :</strong> <a href="${safe(safeMailtoHref(supportEmail))}">${safe(supportEmail)}</a></p>` : ""}
       ${supportWhatsapp ? `<p><strong>WhatsApp :</strong> <a href="${safe(supportWhatsappHref)}" target="_blank" rel="noreferrer">${safe(supportWhatsapp)}</a></p>` : ""}
-      <p><strong>Paiements :</strong> ${safeMailtoHref(paymentEmail) ? `<a href="${safe(safeMailtoHref(paymentEmail))}">${safe(paymentEmail)}</a>` : safe(paymentEmail)}</p>
-      <p><strong>Prestataires :</strong> ${safeMailtoHref(providersEmail) ? `<a href="${safe(safeMailtoHref(providersEmail))}">${safe(providersEmail)}</a>` : safe(providersEmail)}</p>
+      ${safeMailtoHref(paymentEmail) ? `<p><strong>Paiements :</strong> <a href="${safe(safeMailtoHref(paymentEmail))}">${safe(paymentEmail)}</a></p>` : ""}
+      ${safeMailtoHref(providersEmail) ? `<p><strong>Prestataires :</strong> <a href="${safe(safeMailtoHref(providersEmail))}">${safe(providersEmail)}</a></p>` : ""}
     </div>
   `;
 }

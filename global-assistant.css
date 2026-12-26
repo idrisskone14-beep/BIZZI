@@ -13,3 +13,11 @@
 .global-voice-status strong{display:block;margin-bottom:3px}.global-voice-status p{margin:0;color:#536177}
 body:has(#view-home.active) .global-voice-dock,body:has(#view-admin.active) .global-voice-dock{display:none}
 @media(max-width:760px){.global-voice-dock{right:14px;bottom:84px}.global-voice-floating{padding:11px 14px}.global-voice-status{font-size:13px}}
+.global-voice-label{font-weight:inherit}
+/* Mobile : bouton rond compact, masque sur les ecrans a formulaire, et marge en bas pour que rien ne reste dessous. */
+@media(max-width:760px){
+  .global-voice-floating{min-width:52px;min-height:52px;padding:0;justify-content:center;border-radius:50%}
+  .global-voice-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body:has(#view-provider.active) .global-voice-dock,body:has(#view-jobs.active) .global-voice-dock,body:has(#view-cash.active) .global-voice-dock{display:none}
+  .view.active:not(#view-home):not(#view-admin){padding-bottom:72px}
+}

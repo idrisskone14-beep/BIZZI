@@ -98,7 +98,7 @@
     const id = String(provider.id || provider.remoteId || provider.fullName);
     const favorite = favoriteIds.has(id);
     const reviews = Number(provider.reviewCount || provider.reviewsCount || provider.review_count || 0);
-    const distance = provider.distance || (Number(provider.distanceKm) ? `${Number(provider.distanceKm).toFixed(1).replace(".", ",")} km` : "");
+    const distance = typeof distanceLabel === "function" ? distanceLabel(provider) : "";
     return `
       <article class="home-provider-card">
         <button class="home-provider-main" type="button" data-magazine-query="${safe(provider.fullName || provider.service)}" aria-label="Trouver ${safe(provider.fullName || provider.service)}">
@@ -106,7 +106,7 @@
           <span class="home-provider-copy">
             <strong>${safe(provider.fullName || "Prestataire Zeyds")}</strong>
             <small>${safe(provider.service || "Service Zeyds")}</small>
-            <span class="home-provider-rating"><b>${BizziIcon("star", { filled: true })} ${Number(provider.rating || 0).toFixed(1)}</b><i>${reviews ? `${reviews} avis` : "Nouveau"}</i></span>
+            <span class="home-provider-rating">${reviews ? `<b>${BizziIcon("star", { filled: true })} ${Number(provider.rating || 0).toFixed(1)}</b>` : ""}<i>${reviews ? `${reviews} avis` : "Nouveau"}</i></span>
             <span class="home-provider-location">${safe([provider.area, provider.city, distance].filter(Boolean).join(" · "))}</span>
           </span>
         </button>

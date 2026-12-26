@@ -34,7 +34,7 @@
   const ALERTS_KEY = "zeyds-jobs-alerts-v1";
   const RECRUITER_PHONE_KEY = "zeyds-jobs-recruiter-phone-v1";
 
-  const APPLICATION_STATUSES = ["Envoyée", "Vue", "Présélectionné", "Entretien", "Retenu", "Non retenu"];
+  const APPLICATION_STATUSES = ["Enregistrée", "Vue", "Présélectionné", "Entretien", "Retenu", "Non retenu"];
   const PIPELINE_STATUSES = ["Nouveau", "À examiner", "Présélectionné", "Entretien", "Recruté", "Refusé"];
 
   /* ------------------------------------------------------------------ */
@@ -165,7 +165,8 @@
   /* ------------------------------------------------------------------ */
   function getApplications() {
     const v = readJson(APPLICATIONS_KEY, []);
-    return Array.isArray(v) ? v : [];
+    /* Ancien libellé des candidatures déjà enregistrées sur ce téléphone. */
+    return Array.isArray(v) ? v.map((a) => (a.status === "Envoyée" ? { ...a, status: "Enregistrée" } : a)) : [];
   }
 
   function hasApplied(jobId) {
@@ -186,7 +187,7 @@
         experienceYears: profile.experienceYears,
         skills: profile.skills || [],
       },
-      status: "Envoyée",
+      status: "Enregistrée",
       notes: [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -462,7 +463,7 @@
         applyBtn.className = "primary";
         applyBtn.dataset.jobsApply = jobId;
         const applied = hasApplied(jobId);
-        applyBtn.textContent = applied ? "Candidature envoyée" : "Postuler";
+        applyBtn.textContent = applied ? "Candidature enregistrée" : "Postuler";
         applyBtn.disabled = applied;
 
         const favBtn = document.createElement("button");
@@ -524,7 +525,7 @@
 
       <div class="jobs-detail-cta-row">
         <button type="button" class="primary jobs-apply-btn" data-jobs-apply="${safe(job.id)}" ${applied || expired ? "disabled" : ""}>
-          ${applied ? `Candidature envoyée ${BizziIcon("check")}` : expired ? "Offre expirée" : "Postuler maintenant"}
+          ${applied ? `Candidature enregistrée ${BizziIcon("check")}` : expired ? "Offre expirée" : "Postuler maintenant"}
         </button>
         <button type="button" class="secondary" data-jobs-fav="${safe(job.id)}">${BizziIcon("star", { filled: favorite })} ${favorite ? "Enregistrée" : "Enregistrer"}</button>
         ${whatsappUrl ? `<a class="secondary jobs-whatsapp-link" href="${safe(whatsappUrl)}" target="_blank" rel="noreferrer" data-log-contact="job:${safe(job.id)}">${BizziIcon("chat")} WhatsApp</a>` : ""}
@@ -641,7 +642,7 @@
     if (!container) return;
     const apps = getApplications();
     if (!apps.length) {
-      container.innerHTML = `<div class="jobs-empty"><span>${BizziIcon("document")}</span><strong>Aucune candidature envoyée.</strong><p>Trouvez une offre et postulez en un clic.</p></div>`;
+      container.innerHTML = `<div class="jobs-empty"><span>${BizziIcon("document")}</span><strong>Aucune candidature.</strong><p>Trouvez une offre et postulez en un clic.</p></div>`;
       return;
     }
     container.innerHTML = apps.map((app) => {
@@ -794,7 +795,7 @@
 
   function pipelineToApplicationStatus(pipelineStatus) {
     const map = {
-      "Nouveau": "Envoyée", "À examiner": "Vue", "Présélectionné": "Présélectionné",
+      "Nouveau": "Enregistrée", "À examiner": "Vue", "Présélectionné": "Présélectionné",
       "Entretien": "Entretien", "Recruté": "Retenu", "Refusé": "Non retenu",
     };
     return map[pipelineStatus] || pipelineStatus;
@@ -963,10 +964,12 @@
         }
         const app = addApplication(jobId);
         if (app) {
-          apply.innerHTML = `Candidature envoyée ${BizziIcon("check")}`;
+          apply.innerHTML = `Candidature enregistrée ${BizziIcon("check")}`;
           apply.disabled = true;
           const status = document.querySelector("#jobsApplyStatus");
-          if (status) status.textContent = "Votre candidature a été envoyée avec succès.";
+          if (status) status.textContent = document.querySelector("#jobsScreenDetail .jobs-whatsapp-link")
+            ? "Candidature enregistrée sur ce téléphone. Écrivez maintenant au recruteur sur WhatsApp pour la lui transmettre."
+            : "Candidature enregistrée sur ce téléphone. Contactez le recruteur pour la lui transmettre.";
           enhanceOffersList();
         }
         return;

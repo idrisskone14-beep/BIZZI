@@ -269,8 +269,8 @@ const DELIVERY_LOCATION_POINTS = [
 ];
 
 const seed = {
-  selectedService: "Plombier",
-  selectedCategory: "Maison & Travaux",
+  selectedService: "",
+  selectedCategory: "",
   selectedRadius: 10,
   selectedVerifiedOnly: false,
   selectedCity: "Toute la Côte d'Ivoire",
@@ -979,6 +979,9 @@ let providerDirectorySearchTimer = 0;
 let providerDirectoryRequestId = 0;
 
 const state = loadState();
+// Chaque visite commence sans filtre metier : la recherche montre tous les prestataires.
+state.selectedService = "";
+state.selectedCategory = "";
 let providerSignupSessionActive = false;
 
 function isGeneratedTestProvider(provider = {}) {
@@ -1427,7 +1430,8 @@ function normalizeServiceRequest(request = {}) {
 
 function normalizeState(draft) {
   draft.categories = syncCategoriesWithSeed(draft.categories);
-  draft.selectedCategory = canonicalCategoryName(draft.selectedCategory || seed.selectedCategory);
+  // Vide = aucun filtre : ne pas laisser canonicalCategoryName le remplacer par "Autres".
+  draft.selectedCategory = draft.selectedCategory ? canonicalCategoryName(draft.selectedCategory) : "";
   draft.selectedCity = NATIONAL_CITIES.includes(draft.selectedCity) ? draft.selectedCity : "Toute la Côte d'Ivoire";
   draft.selectedRadius = Number(draft.selectedRadius ?? 10);
   draft.selectedVerifiedOnly = Boolean(draft.selectedVerifiedOnly);
@@ -1479,14 +1483,13 @@ function normalizeState(draft) {
     ...(draft.remote || {}),
   };
   const selectedCategory = draft.categories.find((category) => category.name === draft.selectedCategory);
-  if (!selectedCategory) {
+  if (!selectedCategory && (draft.selectedCategory || draft.selectedService)) {
     draft.selectedCategory = draft.categories.find((category) => category.services?.includes(draft.selectedService))?.name
       || draft.categories[0]?.name
       || seed.selectedCategory;
   }
-  if (!allCatalogServices(draft.categories).includes(draft.selectedService)) {
-    const fallbackCategory = draft.categories.find((category) => category.name === draft.selectedCategory);
-    draft.selectedService = fallbackCategory?.services?.[0] || draft.categories[0]?.services?.[0] || "Plombier";
+  if (draft.selectedService && !allCatalogServices(draft.categories).includes(draft.selectedService)) {
+    draft.selectedService = "";
   }
   draft.userLocation = draft.userLocation || null;
   draft.ads = [];
@@ -3065,9 +3068,28 @@ function exactProviderSearchService(query = "") {
   return inferred?.name && !inferred.uncertain ? canonicalServiceName(inferred.name) : "";
 }
 
+/** Aucun metier ni categorie : la liste montre tous les prestataires. */
+function clearServiceFilter() {
+  state.selectedService = "";
+  state.selectedCategory = "";
+  const categorySelect = document.querySelector("#categorySelect");
+  if (categorySelect) categorySelect.value = "";
+}
+
+/** Filtre courant : un metier precis, sinon tous les metiers de la categorie, sinon tout. */
+function providerMatchesServiceFilter(provider) {
+  if (state.selectedService) return providerOffersService(provider, state.selectedService);
+  if (!state.selectedCategory) return true;
+  const services = state.categories.find((category) => category.name === state.selectedCategory)?.services || [];
+  return services.some((service) => providerOffersService(provider, service));
+}
+
 function syncTypedProviderSearchIntent(query = "") {
   const serviceName = exactProviderSearchService(query);
-  if (!serviceName) return "";
+  if (!serviceName) {
+    if (!String(query || "").trim()) clearServiceFilter();
+    return "";
+  }
   const service = allServices().find((item) => item.name === serviceName);
   if (!service) return "";
   state.selectedService = service.name;
@@ -3089,7 +3111,8 @@ function providerDirectoryRequest() {
   const selectedCity = currentCity();
   const city = ["Toute la Côte d'Ivoire", "Autre ville / commune"].includes(selectedCity) ? "" : selectedCity;
   const service = exactService || (rawQuery ? "" : canonicalServiceName(state.selectedService || ""));
-  const query = exactService ? "" : rawQuery;
+  // Categorie seule : la recherche serveur compare aussi le texte au nom de la categorie.
+  const query = exactService ? "" : rawQuery || (service ? "" : state.selectedCategory || "");
   const request = {
     query,
     city,
@@ -6575,7 +6598,7 @@ function providerFromSupabase(row, index, options = {}) {
     locationTimestamp: row.location_timestamp || "",
     locationLabel: row.location_label || area,
     locationFullAddress: row.location_full_address || area,
-    rating: Number(row.average_rating || 0) || 4.5,
+    rating: Number(row.average_rating || 0),
     description: visible ? row.description || "Prestataire disponible via Zeyds." : "Coordonnées masquées jusqu'au renouvellement.",
     photo: row.photo_url || "",
     social: {
@@ -7552,7 +7575,7 @@ function normalizeJobOffer(job) {
     companyType: String(job.companyType || "").trim() || "Entreprise formelle",
     contactPhone: String(job.contactPhone || "").trim(),
     contactEmail: String(job.contactEmail || "").trim(),
-    service: canonicalServiceName(job.service || seed.selectedService),
+    service: canonicalServiceName(job.service || "Plombier"),
     city: String(job.city || "").trim() || "Toute la Côte d'Ivoire",
     area: String(job.area || "").trim(),
     contractType: String(job.contractType || "").trim() || "Mission ponctuelle",
@@ -7788,7 +7811,7 @@ async function submitEventPromotionToSupabase(event, files = {}) {
 }
 
 async function submitJobOfferToSupabase(job) {
-  if (!supabaseConfigured()) return "Supabase non configuré : offre gardée en local.";
+  if (!supabaseConfigured()) return "Offre gardée sur cet appareil : service indisponible.";
   ensureJobPaymentReference(job);
   const serviceId = await supabaseIdByName("services", job.service, remoteLookupCache.services);
   const cityId = await supabaseIdByName("cities", job.city, remoteLookupCache.cities);
@@ -7834,7 +7857,7 @@ async function submitJobOfferToSupabase(job) {
   job.remoteId = jobId;
   job.remoteStatus = "pending";
   job.paymentStatus = "pending";
-  const message = `Offre emploi envoyée vers Supabase avec la référence Zeyds ${job.paymentReference}. Validation admin nécessaire avant affichage public.`;
+  const message = `Offre emploi envoyée à Zeyds avec la référence Zeyds ${job.paymentReference}. Validation admin nécessaire avant affichage public.`;
   markRemoteWrite(message);
   return message;
 }
@@ -8246,12 +8269,12 @@ async function autoActivateNewProviderTrial(provider) {
 }
 
 async function submitPaymentToSupabase(payment, provider, proofFile = null) {
-  if (!supabaseConfigured()) return "Supabase non configuré : paiement gardé en local.";
+  if (!supabaseConfigured()) return "Paiement gardé sur cet appareil : service indisponible.";
   if (!remoteProviderId(provider)) {
     await submitProviderToSupabase(provider);
   }
   const providerId = remoteProviderId(provider);
-  if (!providerId) return "Paiement local : le prestataire n'est pas encore lié à Supabase.";
+  if (!providerId) return "Paiement gardé sur cet appareil : le profil prestataire n'est pas encore en ligne.";
   const planId = await supabaseIdByName("subscription_plans", payment.plan, remoteLookupCache.plans);
   if (!planId) throw new Error(`Forfait Supabase introuvable : ${payment.plan}`);
   const proofUpload = await optionalStorageUpload("paymentProofs", "payments", proofFile);
@@ -8289,8 +8312,8 @@ async function submitPaymentToSupabase(payment, provider, proofFile = null) {
   payment.remoteId = paymentId;
   payment.remoteStatus = "pending";
   const message = proofUpload?.error
-    ? `Paiement envoyé vers Supabase, preuve non envoyée : ${proofUpload.error}.`
-    : "Paiement envoyé vers Supabase : validation admin nécessaire.";
+    ? `Paiement envoyé à Zeyds, preuve non envoyée : ${proofUpload.error}.`
+    : "Paiement envoyé à Zeyds : validation admin nécessaire.";
   markRemoteWrite(message);
   return message;
 }
@@ -8355,9 +8378,9 @@ async function resendLocalPaymentToSupabase(paymentId, button = null) {
 }
 
 async function submitReportToSupabase(report, provider) {
-  if (!supabaseConfigured()) return "Supabase non configuré : signalement gardé en local.";
+  if (!supabaseConfigured()) return "Signalement gardé sur cet appareil : service indisponible.";
   const providerId = remoteProviderId(provider);
-  if (!providerId) return "Signalement local : prestataire non lié à Supabase.";
+  if (!providerId) return "Signalement gardé sur cet appareil : prestataire introuvable en ligne.";
   const reportId = randomUuid();
   await supabaseInsert("reports", {
     id: reportId,
@@ -8368,13 +8391,13 @@ async function submitReportToSupabase(report, provider) {
   });
   report.remoteId = reportId;
   report.remoteStatus = "open";
-  const message = "Signalement envoyé vers Supabase.";
+  const message = "Signalement envoyé à Zeyds.";
   markRemoteWrite(message);
   return message;
 }
 
 async function submitReviewToSupabase(review, provider) {
-  if (!supabaseConfigured()) return "Avis gardé en local : Supabase non configuré.";
+  if (!supabaseConfigured()) return "Avis gardé sur cet appareil : service indisponible.";
   const providerId = remoteProviderId(provider) || "";
   try {
     return await submitReviewWithRpc(review, provider, providerId);
@@ -8385,7 +8408,7 @@ async function submitReviewToSupabase(review, provider) {
   }
 
   const resolvedProviderId = await resolveRemoteProviderIdForReview(provider);
-  if (!resolvedProviderId) return "Avis gardé en local : prestataire non lié à Supabase.";
+  if (!resolvedProviderId) return "Avis gardé sur cet appareil : prestataire introuvable en ligne.";
   const reviewId = randomUuid();
   await supabaseInsert("provider_reviews", {
     id: reviewId,
@@ -8396,7 +8419,7 @@ async function submitReviewToSupabase(review, provider) {
   });
   review.remoteId = reviewId;
   review.remoteStatus = "submitted";
-  const message = "Avis envoyé vers Supabase.";
+  const message = "Avis envoyé à Zeyds.";
   markRemoteWrite(message);
   return message;
 }
@@ -8416,7 +8439,7 @@ async function submitReviewWithRpc(review, provider, providerId) {
     provider.remoteId = data.provider_id;
     provider.remoteStatus = "linked";
   }
-  const message = "Avis envoyé vers Supabase.";
+  const message = "Avis envoyé à Zeyds.";
   markRemoteWrite(message);
   return message;
 }
@@ -8495,8 +8518,8 @@ function notifyMatchedProvidersOfOpportunity(request, matches) {
 }
 
 async function submitExpressRequestToSupabase(request, files = {}) {
-  if (!supabaseConfigured()) return "Demande gardée en local : Supabase non configuré.";
-  if (request.remoteId) return "Demande déjà liée à Supabase.";
+  if (!supabaseConfigured()) return "Demande gardée sur cet appareil : service indisponible.";
+  if (request.remoteId) return "Demande déjà enregistrée.";
   request.clientDeviceToken ||= BizziPrivacy.token();
   const requestId = randomUuid();
   const serviceId = await supabaseIdByName("services", request.service, remoteLookupCache.services);
@@ -8686,7 +8709,7 @@ async function acceptDeliveryRequestInSupabase(request, provider) {
 }
 
 async function updateProviderInSupabase(provider, changedFields = {}) {
-  if (!supabaseConfigured()) return "Modifications gardées en local : Supabase non configuré.";
+  if (!supabaseConfigured()) return "Modifications gardées sur cet appareil : service indisponible.";
   const remoteId = remoteProviderId(provider);
   if (!remoteId) return "Modifications gardées en local (profil non encore synchronisé Supabase).";
   const rows = await supabaseRequest(`providers?id=eq.${encodeURIComponent(remoteId)}`, {
@@ -8701,8 +8724,8 @@ async function updateProviderInSupabase(provider, changedFields = {}) {
 }
 
 async function submitServiceRequestToSupabase(request) {
-  if (!supabaseConfigured()) return "Demande gardée en local : Supabase non configuré.";
-  if (request.remoteId) return "Demande déjà liée à Supabase.";
+  if (!supabaseConfigured()) return "Demande gardée sur cet appareil : service indisponible.";
+  if (request.remoteId) return "Demande déjà enregistrée.";
   request.clientDeviceToken ||= BizziPrivacy.token();
   const requestId = randomUuid();
   const provider = state.providers.find((item) => item.id === request.assignedProviderId);
@@ -8725,7 +8748,7 @@ async function submitServiceRequestToSupabase(request) {
   await supabaseInsert("service_requests", payload);
   request.remoteId = requestId;
   request.remoteStatus = "linked";
-  const message = "Demande envoyée vers Supabase.";
+  const message = "Demande envoyée à Zeyds.";
   markRemoteWrite(message);
   return message;
 }
@@ -10116,8 +10139,8 @@ function renderExpressRequestResult(request) {
           <p>${safe(providerServicesLabel(provider))} - ${safe(provider.area)}, ${safe(provider.city)}</p>
           <div class="meta">
             ${verificationBadge(provider)}
-            <span class="tag">${safe(provider.rating)}/5</span>
-            <span class="tag">${safe(distanceLabel(provider))}</span>
+            <span class="tag">${safe(ratingLabel(provider))}</span>
+            ${distanceTag(provider)}
           </div>
         </div>
         <div class="request-actions">
@@ -10548,6 +10571,18 @@ function assistantSearchOrigin(prompt = "", city = "") {
   return null;
 }
 
+/** Note reelle uniquement : sans avis, le prestataire est "Nouveau". */
+function ratingLabel(provider = {}) {
+  const rating = Number(provider.rating || 0);
+  if (!(Number(provider.reviewCount || 0) > 0) || !(rating > 0)) return "Nouveau";
+  return `${rating.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}/5`;
+}
+
+function distanceTag(provider) {
+  const label = distanceLabel(provider);
+  return label ? `<span class="tag">${safe(label)}</span>` : "";
+}
+
 function providerDistancePoint(provider = {}) {
   const precise = ["gps", "exact"].includes(provider.locationPrecision) && Number.isFinite(Number(provider.lat)) && Number.isFinite(Number(provider.lng));
   if (precise) return { lat: Number(provider.lat), lng: Number(provider.lng), name: provider.area || provider.city };
@@ -10568,7 +10603,10 @@ function distanceToProvider(provider, origin = null) {
   return Number(provider.distanceKm || 20);
 }
 
+/** Vide tant que la position du client est inconnue : on n'affiche jamais une distance supposee. */
 function distanceLabel(provider) {
+  const routed = Number(assistantProviderSelection?.distanceById?.[provider.id]);
+  if (!(routed > 0) && !assistantProviderSelection?.origin && !state.userLocation) return "";
   const distance = distanceToProvider(provider);
   if (!Number.isFinite(distance)) return provider.distance || "Distance inconnue";
   return `${distance.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km`;
@@ -10804,11 +10842,12 @@ function readPhotoFile(file) {
 function renderCategories() {
   const categorySelect = document.querySelector("#categorySelect");
   categorySelect.innerHTML = state.categories.map((category) => `<option>${category.name}</option>`).join("");
+  categorySelect.insertAdjacentHTML("afterbegin", `<option value="">Tous les métiers</option>`);
   categorySelect.value = state.selectedCategory;
   categorySelect.onchange = () => {
     assistantProviderSelection = null;
     state.selectedCategory = categorySelect.value;
-    state.selectedService = state.categories.find((category) => category.name === state.selectedCategory).services[0];
+    state.selectedService = "";
     setOpenProviderFilters({ clearSearch: true });
     saveState();
     renderServices();
@@ -10938,6 +10977,7 @@ function renderCategories() {
 
 function renderServices() {
   const grid = document.querySelector("#servicesGrid");
+  if (!state.selectedCategory) return;
   const category = state.categories.find((item) => item.name === state.selectedCategory)
     || state.categories.find((item) => item.services?.includes(state.selectedService))
     || state.categories[0];
@@ -12069,7 +12109,7 @@ function renderDelivery() {
 
   const providers = deliveryProviderList();
   count.textContent = providers.length;
-  nearest.textContent = providers[0] ? distanceLabel(providers[0]) : "-";
+  nearest.textContent = (providers[0] && distanceLabel(providers[0])) || "-";
   zone.textContent = state.userLocation ? "Autour de moi" : currentCity();
 
   const openRoot = document.querySelector("#deliveryOpenRequests");
@@ -13081,6 +13121,7 @@ function providerVisibleInClientSearch(provider) {
 
 function resetProviderFilters() {
   assistantProviderSelection = null;
+  clearServiceFilter();
   setOpenProviderFilters({ clearSearch: true });
   saveState();
   renderProviders();
@@ -13151,7 +13192,7 @@ function renderProviders() {
   let providers = matches
     .filter(providerVisibleInClientSearch)
     .filter((provider) => {
-      if (!query) return providerOffersService(provider, state.selectedService);
+      if (!query) return providerMatchesServiceFilter(provider);
       if (inferredQueryService?.name) return providerOffersService(provider, inferredQueryService.name);
       return providerMatchesClientQuery(provider, query);
     })
@@ -13170,7 +13211,7 @@ function renderProviders() {
       .map((item) => item.provider);
   }
   const resultCountEl = document.querySelector("#resultCount");
-  resultCountEl.textContent = `${providers.length} prestataire${providers.length > 1 ? "s" : ""}`;
+  resultCountEl.textContent = `${providers.length} prestataire${providers.length > 1 ? "s" : ""}${!query && state.selectedService ? ` · ${state.selectedService}` : ""}`;
   if (globalThis.BizziMotion?.motionAllowed?.()) {
     resultCountEl.classList.remove("motion-surface-change");
     void resultCountEl.offsetWidth;
@@ -13184,7 +13225,7 @@ function renderProviders() {
   ` : `
     <article class="provider-card">
       <h3>Aucun prestataire disponible</h3>
-      <p>Aucun profil correspondant à « ${safe(query || state.selectedService)} » pour le moment.</p>
+      <p>${query || state.selectedService || state.selectedCategory ? `Aucun profil correspondant à « ${safe(query || state.selectedService || state.selectedCategory)} » pour le moment.` : "Aucun profil pour le moment."}</p>
     </article>
   `;
   const pagination = directoryActive && providerDirectoryState.mode === "server_cursor" && (providers.length || providerDirectoryState.hasMore) ? `
@@ -13863,9 +13904,9 @@ function providerCard(provider) {
           <span class="tag bad">Expiré</span>
         </div>
         <div class="meta blurred">
-          <span class="tag">${safe(provider.rating)}/5</span>
+          <span class="tag">${safe(ratingLabel(provider))}</span>
           <span class="tag">${safe(provider.city)}</span>
-          <span class="tag">${safe(distanceLabel(provider))}</span>
+          ${distanceTag(provider)}
         </div>
         <div class="locked-note">Informations masquées : abonnement non renouvelé.</div>
       </article>
@@ -13887,7 +13928,7 @@ function providerCard(provider) {
           ${favoriteHeartButton("service", provider.remoteId)}
         </div>
         <p class="provider-card-service">${safe(providerServicesLabel(provider))}</p>
-        <p class="provider-card-rating-line">${BizziIcon("star", { filled: true })} ${Number(provider.rating || 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} (${reviews}) · ${safe(distanceLabel(provider))}</p>
+        <p class="provider-card-rating-line">${BizziIcon("star", { filled: reviews > 0 })} ${safe([reviews > 0 ? `${ratingLabel(provider)} (${reviews} avis)` : "Nouveau", distanceLabel(provider)].filter(Boolean).join(" · "))}</p>
         ${available ? `<p class="provider-card-availability">${BizziIcon("dot")} Disponible maintenant</p>` : ""}
         ${responseLabel ? `<p class="provider-card-response-time">${BizziIcon("zap")} ${safe(responseLabel)}</p>` : ""}
         <p class="provider-card-price">${safe(providerAveragePriceLabel(provider))}</p>
@@ -13933,8 +13974,8 @@ function openProfile(id) {
       </div>
       <p>${safe(provider.description)}</p>
       <div class="meta">
-        <span class="tag">${safe(distanceLabel(provider))}</span>
-        <span class="tag">${safe(provider.rating)}/5</span>
+        ${distanceTag(provider)}
+        <span class="tag">${safe(ratingLabel(provider))}</span>
         <span class="tag">${safe(provider.city)}</span>
         ${providerResponseTimeLabel(provider) ? `<span class="tag">${BizziIcon("zap")} ${safe(providerResponseTimeLabel(provider))}</span>` : ""}
         ${verificationBadge(provider)}
@@ -14095,21 +14136,24 @@ async function requestServiceFromProvider(provider, button = null) {
   state.serviceRequests.unshift(request);
   saveState();
   let remoteMessage = "";
+  let sent = true;
   try {
     remoteMessage = await submitServiceRequestToSupabase(request, provider);
+    sent = Boolean(request.remoteId);
   } catch (error) {
+    sent = false;
     request.remoteStatus = "local_only";
-    remoteMessage = `Demande gardée en local : ${friendlySupabaseError(error)}.`;
+    remoteMessage = `Raison : ${friendlySupabaseError(error)}.`;
     saveState();
   }
   renderMyServiceRequests();
-  finishActionButton(button, "Demande envoyée");
+  finishActionButton(button, sent ? "Demande envoyée" : "Demande non envoyée");
   const status = document.querySelector("#profileServiceRequestStatus");
   if (status) {
     status.hidden = false;
     status.innerHTML = `
-      <strong>Demande envoyée à ${safe(provider.fullName)}</strong>
-      <p>Vous serez notifié dès que le prestataire accepte. Suivez son avancement dans « Mes demandes de service » sur l'onglet Services. ${safe(remoteMessage)}</p>
+      <strong>${sent ? `Demande enregistrée pour ${safe(provider.fullName)}` : "Demande non envoyée"}</strong>
+      <p>${sent ? "Pour une réponse rapide, contactez aussi le prestataire par téléphone ou WhatsApp. Suivez votre demande dans l'onglet Activités." : `Contactez le prestataire par téléphone ou WhatsApp. ${safe(remoteMessage)}`}</p>
     `;
   }
 }
@@ -14135,7 +14179,7 @@ function setupReviewForms() {
       currentForm.innerHTML = `
         <div class="status-box" id="reviewSubmitStatus" role="status" aria-live="polite">
           <strong>Avis enregistré</strong>
-          <p>Merci, votre avis est enregistré dans Zeyds. Envoi vers Supabase en cours...</p>
+          <p>Merci, votre avis est enregistré dans Zeyds. Envoi en cours...</p>
         </div>
       `;
       renderAdmin();

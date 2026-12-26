@@ -715,7 +715,7 @@
   color: var(--gray-light);
 }
 
-.jobs-status-Envoyée { background: rgba(0, 122, 255, .1); color: #0056b3; }
+.jobs-status-Enregistrée { background: rgba(0, 122, 255, .1); color: #0056b3; }
 .jobs-status-Vue { background: rgba(8, 36, 92, .08); color: #3a4d6e; }
 .jobs-status-Présélectionné { background: rgba(255, 149, 0, .12); color: #b06a00; }
 .jobs-status-Entretien { background: rgba(155, 89, 182, .12); color: #7a3d9e; }

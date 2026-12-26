@@ -1980,10 +1980,7 @@ p {
   grid-column: 1 / -1;
 }
 
-#view-jobs.job-mode-search .job-publish-panel,
-#view-jobs.job-mode-publish .job-search-panel {
-  display: none;
-}
+/* La visibilite du formulaire de publication est geree par les onglets recruteur (js/zeyds-jobs.js). */
 
 .service-hero {
   display: flex;
@@ -2925,6 +2922,15 @@ p {
   font-weight: 900;
 }
 
+a.primary:not([hidden]),
+a.secondary:not([hidden]),
+a.danger:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 .primary {
   color: white;
   background: linear-gradient(135deg, var(--brand), var(--teal) 62%, var(--mint));
@@ -3034,7 +3040,7 @@ p {
   inset: 0;
   background:
     linear-gradient(135deg, rgba(6,24,63,.24), rgba(8,36,92,.1)),
-    url("assets/icon-192-v301.png");
+    url("assets/icon-192-v305.png");
   background-repeat: repeat, repeat;
   background-size: auto, 36px 36px;
   background-position: center, 0 0;

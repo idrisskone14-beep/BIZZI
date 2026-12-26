@@ -25,7 +25,7 @@
   function popupHtml(provider) {
     const service = typeof providerServicesLabel === "function" ? providerServicesLabel(provider) : (provider.service || "");
     const distance = typeof distanceLabel === "function" ? distanceLabel(provider) : "";
-    const rating = Number(provider.rating || 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+    const rating = typeof ratingLabel === "function" ? ratingLabel(provider) : "";
     const name = typeof safe === "function" ? safe(provider.fullName || "Prestataire") : String(provider.fullName || "Prestataire");
     const serviceLabel = typeof safe === "function" ? safe(service) : String(service);
     const distanceLine = distance ? ` · ${typeof safe === "function" ? safe(distance) : distance}` : "";

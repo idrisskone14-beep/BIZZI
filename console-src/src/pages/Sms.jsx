@@ -3,7 +3,7 @@ import { CheckCircle2, MessageSquareText, RefreshCw, Send, XCircle } from "lucid
 import { adminApi, audit } from "../api.js";
 import { Badge, Button, Empty, ErrorBox, Loading, Metric, PageHeader, ago, useAction, useLoad } from "../ui.jsx";
 
-const EVENTS = { new_opportunity: "Nouvelle demande", test: "Test" };
+const EVENTS = { new_opportunity: "Nouvelle demande", test: "Test", otp: "Code de confirmation" };
 const DELIVERY = {
   DELIVERED: ["Reçu", "success"],
   SENT: ["Envoyé à l'opérateur", "info"],
@@ -102,7 +102,7 @@ export default function Sms() {
                         <tr key={row.id}>
                           <td>{ago(row.created_at)}</td>
                           <td>{EVENTS[row.event] || row.event}</td>
-                          <td><span className="cell-two"><strong>{row.provider_name || (row.event === "test" ? "Test admin" : "Prestataire")}</strong><span className="mono">{maskPhone(row.phone)}</span></span></td>
+                          <td><span className="cell-two"><strong>{row.provider_name || (row.event === "test" ? "Test admin" : row.event === "otp" ? "Utilisateur" : "Prestataire")}</strong><span className="mono">{maskPhone(row.phone)}</span></span></td>
                           <td>
                             {row.status === "failed" ? <><Badge tone="danger">Échec</Badge><span className="cell-error">{row.error}</span></>
                               : delivery ? <Badge tone={delivery[1]}>{delivery[0]}</Badge> : <Badge tone="info">Envoyé</Badge>}

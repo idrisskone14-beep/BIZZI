@@ -89,6 +89,9 @@ window.BizziConfig = {
     notifyEndpoint: "https://hqqppxnvorcnvksulhna.supabase.co/functions/v1/push-notify",
     // A passer a true une fois sms-notify deployee avec ses secrets (docs/guide-api-sms-letexto-zeyds.md).
     smsEnabled: false,
+    // Code SMS pour confirmer un numero (/api/phone-otp). A passer a true une fois un SMS de test
+    // "Recu" dans la console (page SMS) et le SQL 125 execute.
+    phoneOtpEnabled: false,
     smsEndpoint: "https://hqqppxnvorcnvksulhna.supabase.co/functions/v1/sms-notify",
   },
   maps: {

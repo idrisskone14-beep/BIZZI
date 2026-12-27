@@ -44,8 +44,8 @@
     return `${base}/rest/v1/${path}`;
   }
 
-  async function rpc(name, args = {}, useAdmin = false) {
-    if (!useAdmin) await globalThis.ZeydsPhoneAccess?.beforeRpc(name, args);
+  async function rpc(name, args = {}, useAdmin = false, { quiet = false } = {}) {
+    if (!useAdmin) await globalThis.ZeydsPhoneAccess?.beforeRpc(name, args, { quiet });
     const response = await fetch(restUrl(`rpc/${name}`), {
       method: "POST",
       headers: await apiHeaders(useAdmin),
@@ -291,7 +291,8 @@
     if (!el) return;
     if (!identityReady()) { el.hidden = true; return; }
     try {
-      const credits = await rpc("cash_list_my_credits", { p_phone: identity().phone });
+      // Lecture faite au demarrage : ne demande pas de confirmer le numero.
+      const credits = await rpc("cash_list_my_credits", { p_phone: identity().phone }, false, { quiet: true });
       const active = (credits || []).filter((c) => c.status === "active" && Number(c.remaining_amount) > 0);
       if (!active.length) { el.hidden = true; return; }
       const total = active.reduce((s, c) => s + Number(c.remaining_amount), 0);
@@ -568,7 +569,7 @@
     const badge = document.querySelector("#cashNotifBadge");
     if (!badge || !identityReady()) { if (badge) badge.hidden = true; return; }
     try {
-      const notifs = await rpc("cash_list_my_notifications", { p_phone: identity().phone });
+      const notifs = await rpc("cash_list_my_notifications", { p_phone: identity().phone }, false, { quiet: true });
       // cash_list_my_notifications marque tout comme lu en le lisant ; pour un
       // badge fiable on ne l'appelle qu'a l'ouverture du panneau (voir bind()).
       const unread = (notifs || []).filter((n) => !n.read_at).length;

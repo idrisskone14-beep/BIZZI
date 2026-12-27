@@ -2,12 +2,15 @@
  *
  * Le serveur n'ouvre les donnees d'un numero (Zeyds Cash, favoris, contacts, demandes recues par un
  * prestataire) que sur un appareil confirme. Un numero neuf est confirme tout de suite. Un numero qui
- * a deja des donnees doit etre confirme par l'equipe Zeyds : la personne envoie un code par WhatsApp
- * depuis ce numero.
+ * a deja des donnees doit etre confirme :
+ * - par un code recu par SMS (BizziConfig.notifications.phoneOtpEnabled, fonction /api/phone-otp) ;
+ * - sinon, ou si le SMS n'arrive pas, par l'equipe Zeyds : la personne envoie un code par WhatsApp.
  */
 (function () {
   "use strict";
 
+  const otpEnabled = () => Boolean(globalThis.BizziConfig?.notifications?.phoneOtpEnabled);
+  const OTP_PENDING_MESSAGE = "Confirmez votre numéro avec le code reçu par SMS pour continuer.";
   const PENDING_MESSAGE = "Ce numéro a déjà un compte. Envoyez-nous le code affiché par WhatsApp pour l’activer sur ce téléphone.";
   const PENDING_RETRY_MS = 60 * 1000;
   const PHONE_ARGS = ["p_requester_phone", "p_solver_phone", "p_opened_by_phone", "p_reviewer_phone", "p_provider_phone", "provider_phone", "p_user_phone", "p_phone"];
@@ -67,44 +70,149 @@
     return `https://wa.me/${support}?text=${encodeURIComponent(message)}`;
   }
 
+  function element(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  }
+
   function showNotice(phone, code) {
     if (document.querySelector("#phoneAccessNotice")) return;
-    const notice = document.createElement("aside");
-    notice.id = "phoneAccessNotice";
-    notice.className = "phone-access-notice";
+    const notice = element("aside", { id: "phoneAccessNotice", className: "phone-access-notice" });
     notice.dataset.phone = digits(phone);
     notice.setAttribute("role", "status");
-    const title = document.createElement("strong");
-    title.textContent = "Ce numéro a déjà un compte Zeyds";
-    const text = document.createElement("p");
-    text.textContent = `C’est bien vous ? Envoyez-nous ce code avec le WhatsApp du ${phone}. À faire une seule fois.`;
-    const codeLine = document.createElement("b");
-    codeLine.className = "phone-access-code";
-    codeLine.textContent = code;
-    const actions = document.createElement("div");
-    const send = document.createElement("a");
-    send.className = "primary";
-    send.href = whatsappUrl(phone, code);
-    send.target = "_blank";
-    send.rel = "noopener";
-    send.textContent = "Ouvrir WhatsApp";
+    if (otpEnabled()) renderOtpSend(notice, phone, code);
+    else renderWhatsapp(notice, phone, code);
+    document.body.appendChild(notice);
+  }
+
+  function closeButton(notice, label = "Plus tard") {
+    const close = element("button", { type: "button", className: "secondary", textContent: label });
+    close.addEventListener("click", () => {
+      dismissed.add(notice.dataset.phone);
+      notice.remove();
+    });
+    return close;
+  }
+
+  /* --- Confirmation par WhatsApp (equipe Zeyds) --- */
+  function renderWhatsapp(notice, phone, code) {
+    const title = element("strong", { textContent: "Ce numéro a déjà un compte Zeyds" });
+    const text = element("p", { textContent: `C’est bien vous ? Envoyez-nous ce code avec le WhatsApp du ${phone}. À faire une seule fois.` });
+    const codeLine = element("b", { className: "phone-access-code", textContent: code });
+    const send = element("a", { className: "primary", href: whatsappUrl(phone, code), target: "_blank", rel: "noopener", textContent: "Ouvrir WhatsApp" });
+    const close = closeButton(notice);
     send.addEventListener("click", () => {
       title.textContent = "Avez-vous envoyé le message ?";
       text.textContent = "Si oui, c’est terminé pour vous. Zeyds vérifie, puis active votre compte. Rouvrez l’application un peu plus tard.";
       send.textContent = "Renvoyer";
       close.textContent = "C’est fait";
     });
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "secondary";
-    close.textContent = "Plus tard";
-    close.addEventListener("click", () => {
-      dismissed.add(notice.dataset.phone);
-      notice.remove();
+    notice.replaceChildren(title, text, codeLine, element("div", {}, send, close));
+  }
+
+  /* --- Confirmation par code SMS --- */
+  async function callOtp(payload) {
+    try {
+      const response = await fetch(globalThis.ZeydsNeon.endpoint("phone-otp"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Bizzi-Client-Token": globalThis.BizziPrivacy?.token?.() || "" },
+        body: JSON.stringify(payload),
+      });
+      return (await response.json().catch(() => null)) || { state: "unavailable" };
+    } catch {
+      return { state: "offline" };
+    }
+  }
+
+  function approved(notice) {
+    notice.replaceChildren(
+      element("strong", { textContent: "Numéro confirmé" }),
+      element("p", { textContent: "C’est terminé. Vous pouvez continuer." }),
+    );
+    claims.set(notice.dataset.phone, { status: "approved", at: Date.now(), promise: Promise.resolve({ status: "approved", code: "" }) });
+    setTimeout(() => notice.remove(), 2500);
+  }
+
+  function whatsappFallback(notice, phone, code, label) {
+    const button = element("button", { type: "button", className: "phone-access-link", textContent: label });
+    button.addEventListener("click", () => renderWhatsapp(notice, phone, code));
+    return button;
+  }
+
+  /** Demande un SMS ; renvoie un message d'erreur, ou "" si l'ecran a change. */
+  async function sendOtp(notice, phone, code) {
+    const result = await callOtp({ action: "send", phone });
+    if (result.state === "approved") approved(notice);
+    else if (result.state === "sent") renderOtpCode(notice, phone, code);
+    else if (result.state === "wait") {
+      if (!notice.querySelector("input")) renderOtpCode(notice, phone, code);
+      return `Un code vient d’être envoyé. Attendez ${Number(result.seconds) || 60} secondes pour en demander un autre.`;
+    } else if (result.state === "offline") return "Pas de connexion. Réessayez.";
+    else if (result.state === "limit") return "Trop de codes demandés. Réessayez demain ou utilisez WhatsApp.";
+    else return "Le SMS n’a pas pu partir. Utilisez WhatsApp.";
+    return "";
+  }
+
+  function renderOtpSend(notice, phone, code) {
+    const error = element("p", { className: "phone-access-error" });
+    error.setAttribute("role", "alert");
+    const send = element("button", { type: "button", className: "primary", textContent: "Recevoir le code" });
+    send.addEventListener("click", async () => {
+      send.disabled = true;
+      const message = await sendOtp(notice, phone, code);
+      send.disabled = false;
+      showError(notice, message);
     });
-    actions.append(send, close);
-    notice.append(title, text, codeLine, actions);
-    document.body.appendChild(notice);
+    notice.replaceChildren(
+      element("strong", { textContent: "Confirmez votre numéro" }),
+      element("p", { textContent: `Nous envoyons un code par SMS au ${phone}. À faire une seule fois sur ce téléphone.` }),
+      error,
+      element("div", {}, send, closeButton(notice)),
+      whatsappFallback(notice, phone, code, "Confirmer par WhatsApp"),
+    );
+  }
+
+  function showError(notice, message) {
+    const error = notice.querySelector(".phone-access-error");
+    if (error) error.textContent = message;
+  }
+
+  function renderOtpCode(notice, phone, code) {
+    const error = element("p", { className: "phone-access-error" });
+    error.setAttribute("role", "alert");
+    const input = element("input", { type: "text", inputMode: "numeric", autocomplete: "one-time-code", maxLength: 6, required: true, pattern: "[0-9]{6}", placeholder: "000000" });
+    input.setAttribute("aria-label", "Code à 6 chiffres reçu par SMS");
+    const submit = element("button", { type: "submit", className: "primary", textContent: "Valider" });
+    const form = element("form", {}, input, error, element("div", {}, submit, closeButton(notice)));
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      const result = await callOtp({ action: "verify", phone, code: input.value });
+      submit.disabled = false;
+      if (result.state === "approved") return approved(notice);
+      showError(notice, {
+        wrong: "Ce code n’est pas le bon. Vérifiez le SMS.",
+        expired: "Ce code n’est plus valable. Demandez-en un autre.",
+        offline: "Pas de connexion. Réessayez.",
+      }[result.state] || "Vérification impossible. Utilisez WhatsApp.");
+      input.select();
+    });
+    const resend = element("button", { type: "button", className: "phone-access-link", textContent: "Renvoyer le code" });
+    resend.addEventListener("click", async () => {
+      resend.disabled = true;
+      const message = await sendOtp(notice, phone, code);
+      resend.disabled = false;
+      showError(notice, message);
+    });
+    notice.replaceChildren(
+      element("strong", { textContent: "Entrez le code reçu" }),
+      element("p", { textContent: `SMS envoyé au ${phone}. Le code est valable 10 minutes.` }),
+      form,
+      resend,
+      whatsappFallback(notice, phone, code, "Pas reçu ? Utiliser WhatsApp"),
+    );
+    input.focus();
   }
 
   /** Verifie le numero avant une action ; leve une erreur claire s'il n'est pas confirme. */
@@ -112,13 +220,13 @@
     const result = await claim(phone);
     if (result.status === "approved") return;
     if (!quiet) showNotice(phone, result.code);
-    const error = new Error(PENDING_MESSAGE);
+    const error = new Error(otpEnabled() ? OTP_PENDING_MESSAGE : PENDING_MESSAGE);
     error.code = "phone_not_confirmed";
     throw error;
   }
 
   /** A appeler avant une fonction de la base : ne fait rien si elle ne concerne pas un numero. */
-  async function beforeRpc(name, args = {}) {
+  async function beforeRpc(name, args = {}, { quiet = false } = {}) {
     if (PUBLIC_RPC.has(name) || /^(cash_)?admin_/.test(name)) return;
     // Le detail d'une mission reste public : un numero non confirme est simplement ignore.
     if (name === "cash_get_mission_detail") {
@@ -128,7 +236,7 @@
     const arg = PHONE_ARGS.find((key) => args[key]);
     if (!arg) return;
     // Apres « Plus tard », les simples lectures ne rouvrent pas le bandeau ; une action, si.
-    const background = QUIET_RPC.test(name) || (/_list_|_summary$/.test(name) && dismissed.has(digits(args[arg])));
+    const background = quiet || QUIET_RPC.test(name) || (/_list_|_summary$/.test(name) && dismissed.has(digits(args[arg])));
     await ensure(args[arg], { quiet: background });
   }
 

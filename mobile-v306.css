@@ -316,6 +316,37 @@ body {
   white-space: nowrap;
 }
 
+.phone-access-notice input {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 8px;
+  font-size: 22px;
+  letter-spacing: .3em;
+  text-align: center;
+}
+
+.phone-access-notice .phone-access-error {
+  margin: 0 0 10px;
+  color: var(--danger, #b3261e);
+}
+
+.phone-access-notice .phone-access-error:empty {
+  display: none;
+}
+
+.phone-access-link {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
 @media (max-width: 920px) {
   .phone-access-notice {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));

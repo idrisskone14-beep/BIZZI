@@ -301,6 +301,7 @@ body {
 
 .phone-access-notice div {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 

@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const PENDING_MESSAGE = "Ce numéro doit être confirmé sur cet appareil. Envoyez le code affiché à Zeyds par WhatsApp.";
+  const PENDING_MESSAGE = "Ce numéro a déjà un compte. Envoyez-nous le code affiché par WhatsApp pour l’activer sur ce téléphone.";
   const PENDING_RETRY_MS = 60 * 1000;
   const PHONE_ARGS = ["p_requester_phone", "p_solver_phone", "p_opened_by_phone", "p_reviewer_phone", "p_provider_phone", "provider_phone", "p_user_phone", "p_phone"];
   // Fonctions publiques qui recoivent un numero sans ouvrir de donnees privees.
@@ -75,9 +75,9 @@
     notice.dataset.phone = digits(phone);
     notice.setAttribute("role", "status");
     const title = document.createElement("strong");
-    title.textContent = "Confirmez votre numéro";
+    title.textContent = "Ce numéro a déjà un compte Zeyds";
     const text = document.createElement("p");
-    text.textContent = `Pour protéger vos données, le ${phone} doit être confirmé sur cet appareil. Envoyez ce code à Zeyds depuis le WhatsApp de ce numéro.`;
+    text.textContent = `C’est bien vous ? Envoyez-nous ce code avec le WhatsApp du ${phone}. À faire une seule fois.`;
     const codeLine = document.createElement("b");
     codeLine.className = "phone-access-code";
     codeLine.textContent = code;
@@ -87,7 +87,13 @@
     send.href = whatsappUrl(phone, code);
     send.target = "_blank";
     send.rel = "noopener";
-    send.textContent = "Envoyer le code";
+    send.textContent = "Ouvrir WhatsApp";
+    send.addEventListener("click", () => {
+      title.textContent = "Avez-vous envoyé le message ?";
+      text.textContent = "Si oui, c’est terminé pour vous. Zeyds vérifie, puis active votre compte. Rouvrez l’application un peu plus tard.";
+      send.textContent = "Renvoyer";
+      close.textContent = "C’est fait";
+    });
     const close = document.createElement("button");
     close.type = "button";
     close.className = "secondary";
